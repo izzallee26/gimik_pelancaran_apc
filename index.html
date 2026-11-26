@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimik Pelancaran - Majlis Apresiasi Murid</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk Kesan Bunyi Tanpa Fail Audio Luaran -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            300: '#FDE047',
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                        },
+                        royal: {
+                            900: '#090D16',
+                            800: '#111827',
+                            700: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090D16;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Latar belakang corak grid halus & cahaya emas */
+        .bg-luxury {
+            background-image: 
+                radial-gradient(circle at 50% 20%, rgba(234, 179, 8, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Animasi Garis Pengimbas Laser */
+        @keyframes scanLaser {
+            0% { top: 5%; opacity: 0.2; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 5%; opacity: 0.2; }
+        }
+
+        .laser-line {
+            position: absolute;
+            left: 5%;
+            width: 90%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #FACC15, #38BDF8, #FACC15, transparent);
+            box-shadow: 0 0 15px 4px rgba(250, 204, 21, 0.8), 0 0 30px 8px rgba(56, 189, 248, 0.5);
+            border-radius: 9999px;
+            animation: scanLaser 2s infinite ease-in-out;
+            display: none;
+        }
+
+        .scanning .laser-line {
+            display: block;
+        }
+
+        /* Animasi Denyutan Gelung Pengimbas */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+
+        .scanner-ring {
+            animation: pulseRing 3s infinite ease-in-out;
+        }
+
+        .scanning .scanner-ring {
+            animation: pulseRing 0.8s infinite ease-in-out;
+            border-color: #38BDF8;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Animasi Konfeti */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 50;
+            pointer-events: none;
+            animation: confettiFall 4s linear forwards;
+        }
+
+        /* Animasi Panel Hologram Futuristik (Satu per satu) */
+        .holo-panel {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            filter: blur(8px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .holo-panel.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        }
+
+        /* Kesan imbasan cahaya merentasi panel semasa muncul */
+        .holo-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(120deg, transparent 20%, rgba(56, 189, 248, 0.35) 50%, rgba(250, 204, 21, 0.35) 60%, transparent 80%);
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .holo-panel.revealed::after {
+            animation: holoSweep 0.9s ease-out forwards;
+        }
+
+        @keyframes holoSweep {
+            0% { transform: translateX(-100%); opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Animasi item senarai anugerah */
+        .anugerah-item {
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .anugerah-item.revealed {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090D16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CA8A04;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-luxury min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between relative">
+
+    <!-- Butang Tetapan Pantas (Untuk AJK Teknikal Sebelum Majlis) -->
+    <div class="fixed top-3 right-3 z-40 flex gap-2">
+        <button id="btnAudio" onclick="toggleMuzik()" class="hidden bg-slate-800/80 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg" title="Kawal Muzik Latar">
+            <i id="iconAudio" class="fa-solid fa-volume-high"></i> <span id="teksAudio" class="hidden sm:inline">Muzik: Aktif</span>
+        </button>
+        <button id="btnReset" onclick="resetGimik()" class="hidden bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-rotate-left"></i> Mula Semula
+        </button>
+        <button onclick="toggleModalTetapan()" class="bg-slate-800/80 hover:bg-slate-700 text-gold-400 border border-gold-500/30 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg" title="Tetapan Maklumat Majlis">
+            <i class="fa-solid fa-gear"></i> <span class="hidden sm:inline">Tetapan Majlis</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SKRIN 1: PENGIMBAS TANGAN PERASMI (GIMIK)  -->
+    <!-- ========================================== -->
+    <main id="skrinGimik" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 text-center transition-all duration-700 overflow-hidden">
+        
+        <!-- Tajuk Atas -->
+        <div class="mb-4 sm:mb-6 space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs sm:text-sm font-semibold tracking-widest uppercase">
+                <i class="fa-solid fa-sparkles"></i> Gimik Perasmian Digital
+            </div>
+            <h1 id="paparNamaSekolah" class="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-100 to-gold-500 drop-shadow-sm">
+                SK CHINTA MATA
+            </h1>
+            <p id="paparNamaMajlis" class="text-slate-300 text-sm sm:text-lg font-medium tracking-wide">
+                MAJLIS APRESIASI MURID 2026
+            </p>
+        </div>
+
+        <!-- Zon Pengimbas Tapak Tangan -->
+        <div class="relative my-2 sm:my-4 flex flex-col items-center justify-center">
+            <!-- Gelung Luar -->
+            <div id="scannerContainer" 
+                 class="scanner-ring relative w-56 h-56 sm:w-72 sm:h-72 rounded-full border-2 border-gold-500/50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center cursor-pointer shadow-[0_0_50px_rgba(234,179,8,0.15)] transition-all duration-300 active:scale-95"
+                 onmousedown="mulaImbas()" 
+                 onmouseup="batalImbas()" 
+                 onmouseleave="batalImbas()"
+                 ontouchstart="mulaImbas(event)" 
+                 ontouchend="batalImbas()">
+                
+                <!-- Gelung Dalam Putus-putus -->
+                <div class="absolute inset-4 rounded-full border border-dashed border-gold-400/40 animate-[spin_20s_linear_infinite]"></div>
+                <div class="absolute inset-8 rounded-full border border-sky-400/20 animate-[spin_15s_linear_infinite_reverse]"></div>
+
+                <!-- Garis Laser Pengimbas -->
+                <div class="laser-line"></div>
+
+                <!-- SVG Ikon Tapak Tangan Biometrik -->
+                <div class="relative z-10 flex flex-col items-center pointer-events-none">
+                    <svg id="handIcon" class="w-28 h-28 sm:w-36 sm:h-36 text-gold-400 transition-colors duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Tapak tangan & jari -->
+                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                        <!-- Garis biometrik dalam tapak tangan -->
+                        <path d="M11 14a3 3 0 0 1 4 0" stroke-dasharray="2 2"/>
+                        <path d="M10 17a5 5 0 0 1 6 0" stroke-dasharray="2 2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Bar Kemajuan Imbasan -->
+            <div class="w-64 sm:w-72 mt-5">
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span id="statusTeks" class="text-gold-400 uppercase tracking-wider">Sedia Untuk Imbasan</span>
+                    <span id="peratusTeks" class="text-sky-400 font-mono">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
+                    <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-gold-500 via-yellow-300 to-sky-400 rounded-full transition-all duration-75"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arahan Kepada Perasmi -->
+        <div class="mt-3 max-w-md bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 backdrop-blur-sm">
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                <i class="fa-solid fa-hand-pointer text-gold-400 mr-1"></i>
+                Yang Berbahagia Perasmi dipersilakan untuk <strong>meletakkan & menekan tapak tangan</strong> pada pengimbas di atas selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
+            </p>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SKRIN 2: PAPARAN MAKLUMAT RASMI MAJLIS     -->
+    <!-- ========================================== -->
+    <section id="skrinInfo" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 lg:py-4 flex flex-col justify-between min-h-0 overflow-y-auto lg:overflow-hidden">
+        
+        <!-- Panel 1: Banner Ucapan Tahniah Pelancaran -->
+        <div data-panel="1" class="holo-panel shrink-0 overflow-hidden text-center mb-3 lg:mb-4 bg-gradient-to-b from-gold-500/20 via-slate-900/90 to-slate-900/90 border border-gold-500/40 rounded-2xl lg:rounded-3xl px-4 py-3 lg:py-4 shadow-2xl relative">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent"></div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1">
+                <i class="fa-solid fa-check-circle mr-1"></i> Akses Disahkan • Majlis Dirasmikan
+            </span>
+            <h2 id="infoTajukMajlis" class="font-serif text-xl sm:text-2xl lg:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-white to-gold-400 mb-1 leading-tight">
+                MAJLIS APRESIASI MURID 2026
+            </h2>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-3xl mx-auto truncate">
+                Dirasmikan oleh: <span id="infoNamaPerasmi" class="text-gold-400 font-bold">Yang Berbahagia Pegawai PPD Tenom</span>
+            </p>
+        </div>
+
+        <!-- Grid Utama: Poster di Kiri, Info & Anugerah di Kanan -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+            
+            <!-- Panel 2: Poster Rasmi Majlis (4 Kolum) -->
+            <div data-panel="2" class="holo-panel overflow-hidden lg:col-span-4 bg-slate-900/90 border border-gold-500/30 rounded-2xl lg:rounded-3xl p-3 shadow-xl flex flex-col min-h-[300px] lg:min-h-0">
+                <div class="flex items-center justify-between mb-2 px-1 shrink-0">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-image"></i> Poster Rasmi Majlis
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Edisi 2026</span>
+                </div>
+                
+                <!-- Bingkai Poster -->
+                <div class="relative flex-1 min-h-0 rounded-xl lg:rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 flex items-center justify-center group">
+                    <img id="infoPosterImg" 
+                         src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/600x800/0f172a/eab308?text=POSTER+MAJLIS+APRESIASI'"
+                         alt="Poster Majlis Apresiasi" 
+                         class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
+                    
+                    <!-- Overlay Teks Poster Dinamik -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex flex-col justify-end p-4 text-center">
+                        <p id="posterSekolah" class="text-[11px] font-bold tracking-widest text-gold-400 uppercase mb-0.5">SK CHINTA MATA</p>
+                        <h4 id="posterTajuk" class="font-serif text-base sm:text-lg lg:text-xl font-bold text-white leading-tight mb-1.5">MAJLIS APRESIASI MURID 2026</h4>
+                        <div class="w-10 h-0.5 bg-gold-400 mx-auto my-1"></div>
+                        <p id="posterTarikhRingkas" class="text-[11px] text-slate-200 font-medium">Rabu, 2 Disember 2026 • Dewan Terbuka SAN Chinta Mata</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolum Kanan: Butiran Tarikh/Masa/Lokasi & Senarai Anugerah (8 Kolum) -->
+            <div class="lg:col-span-8 flex flex-col gap-3 lg:gap-4 min-h-0">
+                
+                <!-- Kad 3 Info Utama: Tarikh (Panel 3), Masa (Panel 4), Lokasi (Panel 5) -->
+                <div class="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Panel 3: Tarikh -->
+                    <div data-panel="3" class="holo-panel overflow-hidden bg-slate-900/90 border border-slate-800 hover:border-gold-500/40 rounded-2xl p-3.5 transition shadow-lg flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+                            <i class="fa-solid fa-calendar-days text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tarikh</p>
+                            <p id="infoTarikh" class="text-sm lg:text-base font-bold text-white truncate">Rabu, 2 Disember 2026</p>
+                        </div>
+                    </div>
+
+                    <!-- Panel 4: Masa -->
+                    <div data-panel="4" class="holo-panel overflow-hidden bg-slate-900/90 border border-slate-800 hover:border-gold-500/40 rounded-2xl p-3.5 transition shadow-lg flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+                            <i class="fa-solid fa-clock text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Masa</p>
+                            <p id="infoMasa" class="text-sm lg:text-base font-bold text-white truncate">7.30 Pagi - 12.00 Tengahari</p>
+                        </div>
+                    </div>
+
+                    <!-- Panel 5: Lokasi -->
+                    <div data-panel="5" class="holo-panel overflow-hidden bg-slate-900/90 border border-slate-800 hover:border-gold-500/40 rounded-2xl p-3.5 transition shadow-lg flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                            <i class="fa-solid fa-location-dot text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Lokasi</p>
+                            <p id="infoLokasi" class="text-sm lg:text-base font-bold text-white truncate">Dewan Terbuka SAN Chinta Mata</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 6: Kad Senarai Anugerah -->
+                <div data-panel="6" class="holo-panel flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-900/90 border border-gold-500/30 rounded-2xl lg:rounded-3xl p-4 lg:p-5 shadow-xl">
+                    <div class="shrink-0 flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                        <div>
+                            <h3 class="font-serif text-base lg:text-lg font-bold text-gold-400 flex items-center gap-2">
+                                <i class="fa-solid fa-trophy"></i> Senarai Kategori Anugerah
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Pengiktirafan kecemerlangan murid sepanjang tahun</p>
+                        </div>
+                        <span id="bilanganAnugerah" class="px-2.5 py-0.5 rounded-full bg-gold-500/10 text-gold-300 text-xs font-bold border border-gold-500/20">
+                            5 Kategori
+                        </span>
+                    </div>
+
+                    <!-- Senarai Item Anugerah (Dijana secara dinamik & muat tanpa scroll) -->
+                    <div id="senaraiAnugerahContainer" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start pr-1">
+                        <!-- Diisi melalui JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Panel 7: Butang Muat Turun / Kongsi Buku Program Digital -->
+                <div data-panel="7" class="holo-panel shrink-0 overflow-hidden bg-gradient-to-r from-slate-900 to-slate-800 border border-slate-700 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 text-center sm:text-left">
+                        <div class="w-8 h-8 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-book-open text-xs"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-white">Buku Program Digital Majlis</h4>
+                            <p class="text-[11px] text-slate-400 hidden sm:block">Salin maklumat rasmi majlis untuk rujukan tetamu & jawatankuasa.</p>
+                        </div>
+                    </div>
+                    <button onclick="salinInfoMajlis()" class="w-full sm:w-auto px-4 py-2 bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-lg shrink-0">
+                        <i class="fa-solid fa-copy"></i> Salin Info Majlis
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="shrink-0 text-center py-2 text-[11px] text-slate-500 border-t border-slate-800/60">
+        Sistem Gimik Pelancaran Digital • Hak Cipta Terpelihara Jawatankuasa Majlis Apresiasi
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL TETAPAN MAKLUMAT MAJLIS (AJK)        -->
+    <!-- ========================================== -->
+    <div id="modalTetapan" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+                <h3 class="text-lg font-bold text-gold-400 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Kemaskini Maklumat Majlis
+                </h3>
+                <button onclick="toggleModalTetapan()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="formTetapan" onsubmit="simpanTetapan(event)" class="space-y-4 text-sm">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Nama Sekolah / Institusi</label>
+                    <input type="text" id="inputSekolah" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Nama Penuh Majlis</label>
+                    <input type="text" id="inputMajlis" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Nama & Jawatan Perasmi</label>
+                    <input type="text" id="inputPerasmi" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Tarikh</label>
+                        <input type="text" id="inputTarikh" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gold-400" required>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Masa</label>
+                        <input type="text" id="inputMasa" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gold-400" required>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Lokasi</label>
+                        <input type="text" id="inputLokasi" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gold-400" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Gambar Poster (Muat Naik Fail atau Masukkan URL)</label>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-2">
+                        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-gold-500/40 text-gold-300 rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 transition shrink-0">
+                            <i class="fa-solid fa-upload"></i> Pilih Gambar Dari Peranti
+                            <input type="file" id="inputPosterFile" accept="image/*" onchange="muatNaikPoster(event)" class="hidden">
+                        </label>
+                        <input type="text" id="inputPoster" placeholder="Atau tampal pautan URL gambar https://..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-gold-400">
+                    </div>
+                    <p id="statusFailPoster" class="text-xs text-slate-500">Sokongan fail JPG, PNG, WEBP atau pautan URL.</p>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Senarai Anugerah (Satu anugerah setiap baris)</label>
+                    <textarea id="inputAnugerah" rows="5" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required></textarea>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+                    <button type="button" onclick="setSemulaDataLalai()" class="px-3 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/50 text-xs font-medium transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Reset Asal
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="toggleModalTetapan()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-medium">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold shadow-lg">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast (Ganti alert()) -->
+    <div id="toastNotifikasi" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-gold-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+        <i class="fa-solid fa-circle-check text-gold-400 text-lg"></i>
+        <span id="toastTeks">Maklumat berjaya dikemaskini!</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SKRIP LOGIK, AUDIO & ANIMASI               -->
+    <!-- ========================================== -->
+    <script>
+        // Data Lalai Majlis (Boleh diubah melalui butang Tetapan Majlis)
+        const DATA_LALAI_ASAL = {
+            sekolah: "SK Chinta Mata",
+            majlis: "MAJLIS APRESIASI MURID 2026",
+            perasmi: "Yang Berbahagia Pegawai PPD Tenom",
+            tarikh: "Rabu, 2 Disember 2026",
+            masa: "7.30 Pagi - 12.00 Tengahari",
+            lokasi: "Dewan Terbuka SAN Chinta Mata",
+            poster: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
+            anugerah: [
+                "Kluster Kecemerlangan Akademik",
+                "Kluster Sahsiah dan Kepimpinan",
+                "Kluster Pencapaian Kokurikulum",
+                "Kluster Anugerah Khas",
+                "Tokoh Utama SKCM Mumtaz"
+            ]
+        };
+
+        let dataMajlis = JSON.parse(JSON.stringify(DATA_LALAI_ASAL));
+
+        // Muatkan data dari localStorage jika pernah disimpan secara manual sebelum ini
+        if (localStorage.getItem('gimikApresiasiData_SKCM')) {
+            try {
+                dataMajlis = JSON.parse(localStorage.getItem('gimikApresiasiData_SKCM'));
+            } catch (e) {
+                console.error("Ralat memuatkan data:", e);
+            }
+        }
+
+        // Pemboleh ubah kawalan imbasan
+        let sedangMengimbas = false;
+        let kemajuan = 0;
+        let intervalImbasan = null;
+        let sudahDilancarkan = false;
+
+        // Sintesis Bunyi menggunakan Tone.js
+        let synthScan = null;
+        let synthFanfare = null;
+        let synthMelodi = null;
+        let synthBass = null;
+        let loopMuzik = null;
+        let muzikAktif = true;
+        let lastAudioTime = 0;
+
+        // Memastikan masa audio Tone.js sentiasa meningkat secara ketat untuk mengelakkan ralat
+        function getSafeTime(offset = 0) {
+            const now = Tone.now() + offset;
+            if (now <= lastAudioTime) {
+                lastAudioTime += 0.015;
+            } else {
+                lastAudioTime = now;
+            }
+            return lastAudioTime;
+        }
+
+        function inisialisasiAudio() {
+            if (!synthScan) {
+                Tone.start();
+                // Menggunakan PolySynth untuk bunyi imbasan supaya tidak bertindih jika dipanggil pantas
+                synthScan = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.08, sustain: 0.1, release: 0.1 }
+                }).toDestination();
+                synthScan.volume.value = -12;
+
+                synthFanfare = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.05, decay: 0.3, sustain: 0.4, release: 1.2 }
+                }).toDestination();
+                synthFanfare.volume.value = -6;
+            }
+        }
+
+        // Memulakan lagu/melodi keraian yang megah selepas pelancaran
+        function mulaMuzikKeraian() {
+            if (loopMuzik) return;
+
+            if (!synthMelodi) {
+                synthMelodi = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.04, decay: 0.25, sustain: 0.3, release: 0.8 }
+                }).toDestination();
+                synthMelodi.volume.value = -9;
+            }
+
+            if (!synthBass) {
+                // Menggunakan PolySynth untuk bass bagi mengelakkan ralat pertindihan masa monofonik
+                synthBass = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.3, sustain: 0.5, release: 0.8 }
+                }).toDestination();
+                synthBass.volume.value = -10;
+            }
+
+            // Susunan melodi keraian majlis (16 langkah / 2 bar)
+            const corakLagu = [
+                { kord: ["C4", "E4", "G4"], bass: "C2", melodi: "G5" },
+                { kord: null, bass: null, melodi: null },
+                { kord: ["C4", "E4", "G4"], bass: "C2", melodi: "E5" },
+                { kord: null, bass: null, melodi: "G5" },
+                { kord: ["F4", "A4", "C5"], bass: "F2", melodi: "A5" },
+                { kord: null, bass: null, melodi: null },
+                { kord: ["F4", "A4", "C5"], bass: "F2", melodi: "F5" },
+                { kord: null, bass: null, melodi: "A5" },
+                { kord: ["G4", "B4", "D5"], bass: "G2", melodi: "B5" },
+                { kord: null, bass: null, melodi: "A5" },
+                { kord: ["G4", "B4", "D5"], bass: "G2", melodi: "G5" },
+                { kord: null, bass: null, melodi: "B5" },
+                { kord: ["C4", "E4", "G4", "C5"], bass: "C2", melodi: "C6" },
+                { kord: null, bass: "G2", melodi: null },
+                { kord: ["G4", "B4", "D5"], bass: "G2", melodi: "G5" },
+                { kord: null, bass: null, melodi: null }
+            ];
+
+            let langkah = 0;
+            let lastLoopTime = 0;
+            Tone.Transport.bpm.value = 118;
+
+            loopMuzik = new Tone.Loop((time) => {
+                // Pastikan cap masa gelung sentiasa lebih besar daripada sebelumnya
+                const safeTime = time > lastLoopTime ? time : lastLoopTime + 0.01;
+                lastLoopTime = safeTime;
+
+                const nota = corakLagu[langkah % corakLagu.length];
+                try {
+                    if (nota.kord) synthMelodi.triggerAttackRelease(nota.kord, "8n", safeTime);
+                    if (nota.melodi) synthMelodi.triggerAttackRelease(nota.melodi, "8n", safeTime);
+                    if (nota.bass) synthBass.triggerAttackRelease(nota.bass, "4n", safeTime);
+                } catch (err) {
+                    // Abaikan pertindihan milisaat jika tab pelayar dijeda
+                }
+                langkah++;
+            }, "8n").start(0);
+
+            Tone.Transport.start();
+            muzikAktif = true;
+            kemaskiniButangAudio();
+        }
+
+        function hentiMuzikKeraian() {
+            if (loopMuzik) {
+                Tone.Transport.stop();
+                loopMuzik.dispose();
+                loopMuzik = null;
+            }
+        }
+
+        function toggleMuzik() {
+            if (!loopMuzik) return;
+            if (muzikAktif) {
+                Tone.Transport.pause();
+                muzikAktif = false;
+            } else {
+                Tone.Transport.start();
+                muzikAktif = true;
+            }
+            kemaskiniButangAudio();
+        }
+
+        function kemaskiniButangAudio() {
+            const btn = document.getElementById('btnAudio');
+            const icon = document.getElementById('iconAudio');
+            const teks = document.getElementById('teksAudio');
+            if (!btn) return;
+
+            if (muzikAktif) {
+                btn.className = "bg-slate-800/80 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg";
+                icon.className = "fa-solid fa-volume-high";
+                teks.textContent = "Muzik: Aktif";
+            } else {
+                btn.className = "bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg";
+                icon.className = "fa-solid fa-volume-xmark";
+                teks.textContent = "Muzik: Bisu";
+            }
+        }
+
+        // Mula mengimbas apabila perasmi meletakkan tangan
+        function mulaImbas(e) {
+            if (e) e.preventDefault();
+            if (sudahDilancarkan || sedangMengimbas) return;
+
+            inisialisasiAudio();
+            sedangMengimbas = true;
+
+            const container = document.getElementById('scannerContainer');
+            const handIcon = document.getElementById('handIcon');
+            const statusTeks = document.getElementById('statusTeks');
+
+            container.classList.add('scanning');
+            handIcon.classList.remove('text-gold-400');
+            handIcon.classList.add('text-sky-400');
+            statusTeks.textContent = "Mengesahkan Biometrik Perasmi...";
+            statusTeks.classList.replace('text-gold-400', 'text-sky-400');
+
+            // Jalankan kemajuan setiap 30ms (lebih kurang 3 saat untuk 100%)
+            intervalImbasan = setInterval(() => {
+                kemajuan += 1;
+                kemaskiniUIImbasan();
+
+                // Bunyi beep futuristik setiap 10%
+                if (kemajuan % 10 === 0 && synthScan) {
+                    const nota = 300 + (kemajuan * 5);
+                    synthScan.triggerAttackRelease(nota, "32n", getSafeTime());
+                }
+
+                if (kemajuan >= 100) {
+                    clearInterval(intervalImbasan);
+                    selesaiPelancaran();
+                }
+            }, 30);
+        }
+
+        // Jika perasmi mengangkat tangan sebelum 100%
+        function batalImbas() {
+            if (!sedangMengimbas || sudahDilancarkan) return;
+
+            sedangMengimbas = false;
+            clearInterval(intervalImbasan);
+
+            const container = document.getElementById('scannerContainer');
+            const handIcon = document.getElementById('handIcon');
+            const statusTeks = document.getElementById('statusTeks');
+
+            container.classList.remove('scanning');
+            handIcon.classList.remove('text-sky-400');
+            handIcon.classList.add('text-gold-400');
+            statusTeks.textContent = "Imbasan Terhenti. Sila Tekan Semula";
+            statusTeks.classList.replace('text-sky-400', 'text-gold-400');
+
+            // Undurkan bar kemajuan secara perlahan
+            const intervalUndur = setInterval(() => {
+                if (sedangMengimbas || kemajuan <= 0) {
+                    clearInterval(intervalUndur);
+                    if (kemajuan <= 0) {
+                        statusTeks.textContent = "Sedia Untuk Imbasan";
+                    }
+                    return;
+                }
+                kemajuan -= 2;
+                if (kemajuan < 0) kemajuan = 0;
+                kemaskiniUIImbasan();
+            }, 20);
+        }
+
+        function kemaskiniUIImbasan() {
+            document.getElementById('progressBar').style.width = kemajuan + '%';
+            document.getElementById('peratusTeks').textContent = kemajuan + '%';
+        }
+
+        // Apabila imbasan mencapai 100% -> Gimik Berjaya!
+        function selesaiPelancaran() {
+            sudahDilancarkan = true;
+            sedangMengimbas = false;
+
+            const statusTeks = document.getElementById('statusTeks');
+            statusTeks.textContent = "AKSES DISAHKAN!";
+            statusTeks.classList.replace('text-sky-400', 'text-emerald-400');
+
+            // Mainkan muzik keraian (Fanfare)
+            if (synthFanfare) {
+                synthFanfare.triggerAttackRelease(["C4", "E4", "G4"], "8n", getSafeTime(0.02));
+                synthFanfare.triggerAttackRelease(["E4", "G4", "C5"], "8n", getSafeTime(0.17));
+                synthFanfare.triggerAttackRelease(["G4", "C5", "E5"], "8n", getSafeTime(0.32));
+                synthFanfare.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", getSafeTime(0.47));
+            }
+
+            // Mulakan lagu tema keraian selepas fanfare pembukaan
+            setTimeout(() => {
+                if (sudahDilancarkan) mulaMuzikKeraian();
+            }, 1100);
+
+            // Cetuskan Konfeti Emas & Biru
+            ciptaKonfeti();
+
+            // Transisi ke Skrin Maklumat Majlis
+            setTimeout(() => {
+                const skrinGimik = document.getElementById('skrinGimik');
+                const skrinInfo = document.getElementById('skrinInfo');
+                const btnReset = document.getElementById('btnReset');
+                const btnAudio = document.getElementById('btnAudio');
+
+                skrinGimik.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    skrinGimik.classList.add('hidden');
+                    skrinInfo.classList.remove('hidden');
+                    btnReset.classList.remove('hidden');
+                    btnAudio.classList.remove('hidden');
+
+                    // Paparkan panel satu per satu secara futuristik
+                    dedahPanelBerperingkat();
+                }, 500);
+            }, 600);
+        }
+
+        // Fungsi mendedahkan panel satu per satu dengan kesan bunyi & hologram
+        function dedahPanelBerperingkat() {
+            const panels = Array.from(document.querySelectorAll('.holo-panel'))
+                .sort((a, b) => Number(a.dataset.panel) - Number(b.dataset.panel));
+
+            panels.forEach((panel, idx) => {
+                setTimeout(() => {
+                    panel.classList.add('revealed');
+
+                    // Bunyi chirp digital futuristik setiap kali panel muncul
+                    if (synthScan) {
+                        const freq = 520 + (idx * 75);
+                        synthScan.triggerAttackRelease(freq, "32n", getSafeTime());
+                    }
+
+                    // Jika panel 6 (Senarai Anugerah) muncul, dedahkan item anugerah satu per satu
+                    if (panel.dataset.panel === "6") {
+                        const items = document.querySelectorAll('.anugerah-item');
+                        items.forEach((item, i) => {
+                            setTimeout(() => {
+                                item.classList.add('revealed');
+                            }, 180 + (i * 120));
+                        });
+                    }
+                }, idx * 450); // Jarak masa 450ms antara setiap panel
+            });
+        }
+
+        // Cipta animasi konfeti di skrin
+        function ciptaKonfeti() {
+            const warna = ['#FACC15', '#EAB308', '#38BDF8', '#FFFFFF', '#34D399'];
+            for (let i = 0; i < 70; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = warna[Math.floor(Math.random() * warna.length)];
+                conf.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                conf.style.animationDelay = (Math.random() * 0.5) + 's';
+                conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                document.body.appendChild(conf);
+
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+
+        // Mula Semula Gimik (Untuk raptai atau ulangan)
+        function resetGimik() {
+            sudahDilancarkan = false;
+            sedangMengimbas = false;
+            kemajuan = 0;
+            kemaskiniUIImbasan();
+            hentiMuzikKeraian();
+
+            const container = document.getElementById('scannerContainer');
+            const handIcon = document.getElementById('handIcon');
+            const statusTeks = document.getElementById('statusTeks');
+
+            container.classList.remove('scanning');
+            handIcon.classList.remove('text-sky-400');
+            handIcon.classList.add('text-gold-400');
+            statusTeks.textContent = "Sedia Untuk Imbasan";
+            statusTeks.className = "text-gold-400 uppercase tracking-wider";
+
+            const skrinGimik = document.getElementById('skrinGimik');
+            const skrinInfo = document.getElementById('skrinInfo');
+            const btnReset = document.getElementById('btnReset');
+            const btnAudio = document.getElementById('btnAudio');
+
+            // Tetapkan semula keadaan animasi semua panel & item
+            document.querySelectorAll('.holo-panel').forEach(p => p.classList.remove('revealed'));
+            document.querySelectorAll('.anugerah-item').forEach(item => item.classList.remove('revealed'));
+
+            skrinInfo.classList.add('hidden');
+            btnReset.classList.add('hidden');
+            btnAudio.classList.add('hidden');
+            skrinGimik.classList.remove('hidden');
+            setTimeout(() => {
+                skrinGimik.classList.remove('opacity-0', 'scale-95');
+            }, 50);
+        }
+
+        // Paparkan data majlis ke dalam elemen HTML
+        function paparDataMajlis() {
+            document.getElementById('paparNamaSekolah').textContent = dataMajlis.sekolah;
+            document.getElementById('paparNamaMajlis').textContent = dataMajlis.majlis;
+
+            document.getElementById('infoTajukMajlis').textContent = dataMajlis.majlis;
+            document.getElementById('infoNamaPerasmi').textContent = dataMajlis.perasmi;
+            document.getElementById('infoTarikh').textContent = dataMajlis.tarikh;
+            document.getElementById('infoMasa').textContent = dataMajlis.masa;
+            document.getElementById('infoLokasi').textContent = dataMajlis.lokasi;
+
+            // Poster
+            document.getElementById('posterSekolah').textContent = dataMajlis.sekolah;
+            document.getElementById('posterTajuk').textContent = dataMajlis.majlis;
+            document.getElementById('posterTarikhRingkas').textContent = `${dataMajlis.tarikh} • ${dataMajlis.lokasi}`;
+            if (dataMajlis.poster && dataMajlis.poster.trim() !== "") {
+                document.getElementById('infoPosterImg').src = dataMajlis.poster;
+            }
+
+            // Senarai Anugerah
+            const containerAnugerah = document.getElementById('senaraiAnugerahContainer');
+            containerAnugerah.innerHTML = '';
+            document.getElementById('bilanganAnugerah').textContent = `${dataMajlis.anugerah.length} Kategori`;
+
+            dataMajlis.anugerah.forEach((item, index) => {
+                const kad = document.createElement('div');
+                kad.className = "anugerah-item flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/80 hover:border-gold-500/40 transition";
+                kad.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 font-bold text-xs flex items-center justify-center shrink-0 border border-gold-500/30">
+                        ${index + 1}
+                    </div>
+                    <span class="text-xs sm:text-sm font-medium text-slate-200 leading-snug line-clamp-2">${item}</span>
+                `;
+                containerAnugerah.appendChild(kad);
+            });
+
+            // Jika sudah dilancarkan (contohnya selepas edit tetapan), pastikan item anugerah kekal terdedah
+            if (sudahDilancarkan) {
+                document.querySelectorAll('.anugerah-item').forEach(el => el.classList.add('revealed'));
+            }
+        }
+
+        // Fungsi muat naik fail gambar poster dari komputer/telefon terus ke aplikasi
+        function muatNaikPoster(event) {
+            const fail = event.target.files[0];
+            if (!fail) return;
+
+            const statusEl = document.getElementById('statusFailPoster');
+            statusEl.textContent = "Memproses gambar...";
+            statusEl.className = "text-xs text-sky-400";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Kecilkan resolusi sedikit jika fail terlalu besar supaya muat dalam localStorage
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1000;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    document.getElementById('inputPoster').value = dataUrl;
+                    statusEl.textContent = `Gambar "${fail.name}" sedia disimpan!`;
+                    statusEl.className = "text-xs text-emerald-400";
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fail);
+        }
+
+        // Reset semula ke data lalai asal
+        function setSemulaDataLalai() {
+            localStorage.removeItem('gimikApresiasiData_SKCM');
+            dataMajlis = JSON.parse(JSON.stringify(DATA_LALAI_ASAL));
+            paparDataMajlis();
+            toggleModalTetapan();
+            tunjukToast("Semua maklumat telah dikembalikan ke tetapan asal SK Chinta Mata.");
+        }
+
+        // Kawalan Modal Tetapan
+        function toggleModalTetapan() {
+            const modal = document.getElementById('modalTetapan');
+            if (modal.classList.contains('hidden')) {
+                // Isi borang dengan data semasa
+                document.getElementById('inputSekolah').value = dataMajlis.sekolah;
+                document.getElementById('inputMajlis').value = dataMajlis.majlis;
+                document.getElementById('inputPerasmi').value = dataMajlis.perasmi;
+                document.getElementById('inputTarikh').value = dataMajlis.tarikh;
+                document.getElementById('inputMasa').value = dataMajlis.masa;
+                document.getElementById('inputLokasi').value = dataMajlis.lokasi;
+                document.getElementById('inputPoster').value = dataMajlis.poster;
+                document.getElementById('inputAnugerah').value = dataMajlis.anugerah.join('\n');
+                document.getElementById('statusFailPoster').textContent = "Sokongan fail JPG, PNG, WEBP atau pautan URL.";
+                document.getElementById('statusFailPoster').className = "text-xs text-slate-500";
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function simpanTetapan(e) {
+            e.preventDefault();
+            const senaraiBaru = document.getElementById('inputAnugerah').value
+                .split('\n')
+                .map(baris => baris.trim())
+                .filter(baris => baris !== '');
+
+            dataMajlis = {
+                sekolah: document.getElementById('inputSekolah').value.trim(),
+                majlis: document.getElementById('inputMajlis').value.trim(),
+                perasmi: document.getElementById('inputPerasmi').value.trim(),
+                tarikh: document.getElementById('inputTarikh').value.trim(),
+                masa: document.getElementById('inputMasa').value.trim(),
+                lokasi: document.getElementById('inputLokasi').value.trim(),
+                poster: document.getElementById('inputPoster').value.trim() || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
+                anugerah: senaraiBaru.length > 0 ? senaraiBaru : ["Anugerah Kecemerlangan Murid"]
+            };
+
+            try {
+                localStorage.setItem('gimikApresiasiData_SKCM', JSON.stringify(dataMajlis));
+            } catch (err) {
+                console.warn("Storan penuh, maklumat hanya disimpan untuk sesi semasa.");
+            }
+            paparDataMajlis();
+            toggleModalTetapan();
+            tunjukToast("Maklumat majlis berjaya disimpan!");
+        }
+
+        // Salin Info Majlis ke Clipboard (Menggunakan execCommand)
+        function salinInfoMajlis() {
+            const teks = `JEMPUTAN RASMI: ${dataMajlis.majlis}\nAnjuran: ${dataMajlis.sekolah}\nPerasmi: ${dataMajlis.perasmi}\nTarikh: ${dataMajlis.tarikh}\nMasa: ${dataMajlis.masa}\nLokasi: ${dataMajlis.lokasi}\n\nKategori Anugerah:\n- ${dataMajlis.anugerah.join('\n- ')}`;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = teks;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            tunjukToast("Maklumat majlis telah disalin!");
+        }
+
+        function tunjukToast(mesej) {
+            const toast = document.getElementById('toastNotifikasi');
+            document.getElementById('toastTeks').textContent = mesej;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Jalankan paparan awal semasa laman dibuka
+        window.onload = function() {
+            paparDataMajlis();
+        };
+    </script>
+</body>
+</html>
