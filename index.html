@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tone.js untuk Kesan Bunyi Tanpa Fail Audio Luaran -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- MediaPipe Hands untuk Pengesanan Tapak Tangan Melalui Kamera -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
     <!-- Font Awesome & Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -189,42 +193,46 @@
     <!-- ========================================== -->
     <!-- SKRIN 1: PENGIMBAS TANGAN PERASMI (GIMIK)  -->
     <!-- ========================================== -->
-    <main id="skrinGimik" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 text-center transition-all duration-700 overflow-hidden">
+    <main id="skrinGimik" class="flex-1 min-h-0 flex flex-col items-center justify-between py-4 px-4 sm:px-6 text-center transition-all duration-700 overflow-y-auto lg:overflow-hidden">
         
         <!-- Tajuk Atas -->
-        <div class="mb-4 sm:mb-6 space-y-1.5 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs sm:text-sm font-semibold tracking-widest uppercase">
-                <i class="fa-solid fa-sparkles"></i> Gimik Perasmian Digital
+        <div class="shrink-0 space-y-1 max-w-2xl mt-4 sm:mt-2">
+            <div class="inline-flex items-center gap-2 px-3.5 py-0.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[11px] sm:text-xs font-semibold tracking-widest uppercase">
+                <i class="fa-solid fa-hand-sparkles"></i> Pengesanan Tapak Tangan Biometrik
             </div>
-            <h1 id="paparNamaSekolah" class="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-100 to-gold-500 drop-shadow-sm">
+            <h1 id="paparNamaSekolah" class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-100 to-gold-500 drop-shadow-sm">
                 SK CHINTA MATA
             </h1>
-            <p id="paparNamaMajlis" class="text-slate-300 text-sm sm:text-lg font-medium tracking-wide">
+            <p id="paparNamaMajlis" class="text-slate-300 text-xs sm:text-base font-medium tracking-wide">
                 MAJLIS APRESIASI MURID 2026
             </p>
         </div>
 
-        <!-- Zon Pengimbas Tapak Tangan -->
-        <div class="relative my-2 sm:my-4 flex flex-col items-center justify-center">
+        <!-- Zon Pengimbas Tapak Tangan (Kamera + Sandaran Sentuhan) -->
+        <div class="relative my-auto py-2 flex flex-col items-center justify-center">
             <!-- Gelung Luar -->
             <div id="scannerContainer" 
-                 class="scanner-ring relative w-56 h-56 sm:w-72 sm:h-72 rounded-full border-2 border-gold-500/50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center cursor-pointer shadow-[0_0_50px_rgba(234,179,8,0.15)] transition-all duration-300 active:scale-95"
-                 onmousedown="mulaImbas()" 
-                 onmouseup="batalImbas()" 
-                 onmouseleave="batalImbas()"
-                 ontouchstart="mulaImbas(event)" 
-                 ontouchend="batalImbas()">
+                 class="scanner-ring relative w-52 h-52 sm:w-64 sm:h-64 rounded-full border-2 border-gold-500/50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center overflow-hidden cursor-pointer shadow-[0_0_50px_rgba(234,179,8,0.15)] transition-all duration-300 active:scale-95"
+                 onmousedown="window.mulaImbasManual && window.mulaImbasManual()" 
+                 onmouseup="window.batalImbasManual && window.batalImbasManual()" 
+                 onmouseleave="window.batalImbasManual && window.batalImbasManual()"
+                 ontouchstart="window.mulaImbasManual && window.mulaImbasManual(event)" 
+                 ontouchend="window.batalImbasManual && window.batalImbasManual()">
                 
+                <!-- Suapan Kamera Tersembunyi & Kanvas Paparan -->
+                <video id="kameraVideo" class="hidden" playsinline autoplay muted></video>
+                <canvas id="kameraCanvas" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"></canvas>
+
                 <!-- Gelung Dalam Putus-putus -->
-                <div class="absolute inset-4 rounded-full border border-dashed border-gold-400/40 animate-[spin_20s_linear_infinite]"></div>
-                <div class="absolute inset-8 rounded-full border border-sky-400/20 animate-[spin_15s_linear_infinite_reverse]"></div>
+                <div class="absolute inset-3 rounded-full border border-dashed border-gold-400/40 animate-[spin_20s_linear_infinite] pointer-events-none"></div>
+                <div class="absolute inset-6 rounded-full border border-sky-400/20 animate-[spin_15s_linear_infinite_reverse] pointer-events-none"></div>
 
                 <!-- Garis Laser Pengimbas -->
-                <div class="laser-line"></div>
+                <div class="laser-line pointer-events-none"></div>
 
-                <!-- SVG Ikon Tapak Tangan Biometrik -->
-                <div class="relative z-10 flex flex-col items-center pointer-events-none">
-                    <svg id="handIcon" class="w-28 h-28 sm:w-36 sm:h-36 text-gold-400 transition-colors duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                <!-- SVG Ikon Tapak Tangan Panduan -->
+                <div id="panduanTanganOverlay" class="relative z-10 flex flex-col items-center pointer-events-none transition-opacity duration-300">
+                    <svg id="handIcon" class="w-24 h-24 sm:w-28 sm:h-28 text-gold-400/90 transition-colors duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                         <!-- Tapak tangan & jari -->
                         <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
                         <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
@@ -238,22 +246,27 @@
             </div>
 
             <!-- Bar Kemajuan Imbasan -->
-            <div class="w-64 sm:w-72 mt-5">
-                <div class="flex justify-between text-xs font-semibold mb-1">
-                    <span id="statusTeks" class="text-gold-400 uppercase tracking-wider">Sedia Untuk Imbasan</span>
-                    <span id="peratusTeks" class="text-sky-400 font-mono">0%</span>
+            <div class="w-64 sm:w-72 mt-4">
+                <div class="flex justify-between text-xs font-semibold mb-1 gap-2">
+                    <span id="statusTeks" class="text-gold-400 uppercase tracking-wider truncate">Menghidupkan Kamera...</span>
+                    <span id="peratusTeks" class="text-sky-400 font-mono shrink-0">0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
                     <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-gold-500 via-yellow-300 to-sky-400 rounded-full transition-all duration-75"></div>
                 </div>
             </div>
+
+            <!-- Butang Kawalan Kamera (Jika pelayar perlukan kebenaran manual) -->
+            <button id="btnAktifKamera" onclick="mulakanKameraPengesan()" class="hidden mt-3 px-4 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs font-semibold transition flex items-center gap-2">
+                <i class="fa-solid fa-camera"></i> Aktifkan Kamera Pengesan
+            </button>
         </div>
 
         <!-- Arahan Kepada Perasmi -->
-        <div class="mt-3 max-w-md bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 backdrop-blur-sm">
-            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                <i class="fa-solid fa-hand-pointer text-gold-400 mr-1"></i>
-                Yang Berbahagia Perasmi dipersilakan untuk <strong>meletakkan & menekan tapak tangan</strong> pada pengimbas di atas selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
+        <div class="shrink-0 mb-1 max-w-md bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 backdrop-blur-sm">
+            <p class="text-slate-300 text-xs leading-relaxed">
+                <i class="fa-solid fa-hand text-gold-400 mr-1"></i>
+                Yang Berbahagia Perasmi dipersilakan <strong>menunjukkan tapak tangan di hadapan kamera</strong> selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
             </p>
         </div>
     </main>
@@ -505,11 +518,16 @@
             }
         }
 
-        // Pemboleh ubah kawalan imbasan
+        // Pemboleh ubah kawalan imbasan & kamera
         let sedangMengimbas = false;
         let kemajuan = 0;
         let intervalImbasan = null;
         let sudahDilancarkan = false;
+        let tanganDikesanKamera = false;
+        let sentuhanManualAktif = false;
+        let kameraAktif = false;
+        let mpHands = null;
+        let masaTerakhirTanganDikesan = 0;
 
         // Sintesis Bunyi menggunakan Tone.js
         let synthScan = null;
@@ -532,9 +550,8 @@
         }
 
         function inisialisasiAudio() {
-            if (!synthScan) {
+            if (!synthScan && typeof Tone !== 'undefined') {
                 Tone.start();
-                // Menggunakan PolySynth untuk bunyi imbasan supaya tidak bertindih jika dipanggil pantas
                 synthScan = new Tone.PolySynth(Tone.Synth, {
                     oscillator: { type: "sine" },
                     envelope: { attack: 0.02, decay: 0.08, sustain: 0.1, release: 0.1 }
@@ -551,7 +568,7 @@
 
         // Memulakan lagu/melodi keraian yang megah selepas pelancaran
         function mulaMuzikKeraian() {
-            if (loopMuzik) return;
+            if (loopMuzik || typeof Tone === 'undefined') return;
 
             if (!synthMelodi) {
                 synthMelodi = new Tone.PolySynth(Tone.Synth, {
@@ -562,7 +579,6 @@
             }
 
             if (!synthBass) {
-                // Menggunakan PolySynth untuk bass bagi mengelakkan ralat pertindihan masa monofonik
                 synthBass = new Tone.PolySynth(Tone.Synth, {
                     oscillator: { type: "sine" },
                     envelope: { attack: 0.05, decay: 0.3, sustain: 0.5, release: 0.8 }
@@ -595,7 +611,6 @@
             Tone.Transport.bpm.value = 118;
 
             loopMuzik = new Tone.Loop((time) => {
-                // Pastikan cap masa gelung sentiasa lebih besar daripada sebelumnya
                 const safeTime = time > lastLoopTime ? time : lastLoopTime + 0.01;
                 lastLoopTime = safeTime;
 
@@ -604,9 +619,7 @@
                     if (nota.kord) synthMelodi.triggerAttackRelease(nota.kord, "8n", safeTime);
                     if (nota.melodi) synthMelodi.triggerAttackRelease(nota.melodi, "8n", safeTime);
                     if (nota.bass) synthBass.triggerAttackRelease(nota.bass, "4n", safeTime);
-                } catch (err) {
-                    // Abaikan pertindihan milisaat jika tab pelayar dijeda
-                }
+                } catch (err) {}
                 langkah++;
             }, "8n").start(0);
 
@@ -652,12 +665,143 @@
             }
         }
 
-        // Mula mengimbas apabila perasmi meletakkan tangan
+        // ========================================================
+        // SISTEM PENGESANAN TAPAK TANGAN MELALUI KAMERA (MEDIAPIPE)
+        // ========================================================
+        async function mulakanKameraPengesan() {
+            const statusTeks = document.getElementById('statusTeks');
+            const btnAktifKamera = document.getElementById('btnAktifKamera');
+            const videoEl = document.getElementById('kameraVideo');
+            const canvasEl = document.getElementById('kameraCanvas');
+            const ctx = canvasEl.getContext('2d');
+
+            if (typeof Hands === 'undefined') {
+                statusTeks.textContent = "Sedia (Sentuh Untuk Imbas)";
+                return;
+            }
+
+            try {
+                statusTeks.textContent = "Menyambung Kamera...";
+                btnAktifKamera.classList.add('hidden');
+
+                if (!mpHands) {
+                    mpHands = new Hands({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                    });
+
+                    mpHands.setOptions({
+                        maxNumHands: 1,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.65,
+                        minTrackingConfidence: 0.6
+                    });
+
+                    mpHands.onResults((results) => {
+                        if (sudahDilancarkan) return;
+
+                        if (videoEl.videoWidth && canvasEl.width !== videoEl.videoWidth) {
+                            canvasEl.width = videoEl.videoWidth;
+                            canvasEl.height = videoEl.videoHeight;
+                        }
+
+                        ctx.save();
+                        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+                        // Cerminkan paparan kamera supaya selari dengan pergerakan tangan perasmi
+                        ctx.translate(canvasEl.width, 0);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(results.image, 0, 0, canvasEl.width, canvasEl.height);
+
+                        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                            const landmarks = results.multiHandLandmarks[0];
+                            masaTerakhirTanganDikesan = Date.now();
+
+                            // Lukis rangka biometrik jari dan sendi secara futuristik
+                            if (typeof drawConnectors !== 'undefined' && typeof HAND_CONNECTIONS !== 'undefined') {
+                                drawConnectors(ctx, landmarks, HAND_CONNECTIONS, { color: '#38BDF8', lineWidth: 3 });
+                                drawLandmarks(ctx, landmarks, { color: '#FACC15', lineWidth: 1, radius: 4 });
+                            }
+
+                            if (!tanganDikesanKamera) {
+                                tanganDikesanKamera = true;
+                                document.getElementById('panduanTanganOverlay').classList.add('opacity-20');
+                                mulaImbas();
+                            }
+                        } else {
+                            // Beri penampan 350ms sebelum membatalkan jika kamera terlepas bingkai seketika
+                            if (tanganDikesanKamera && (Date.now() - masaTerakhirTanganDikesan > 350)) {
+                                tanganDikesanKamera = false;
+                                document.getElementById('panduanTanganOverlay').classList.remove('opacity-20');
+                                if (!sentuhanManualAktif) {
+                                    batalImbas();
+                                }
+                            }
+                        }
+
+                        ctx.restore();
+                    });
+                }
+
+                // Minta akses kamera hadapan peranti
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                videoEl.srcObject = stream;
+                await videoEl.play();
+                kameraAktif = true;
+
+                statusTeks.textContent = "Tunjukkan Tapak Tangan";
+
+                // Gelung pemprosesan bingkai video
+                async function prosesBingkaiKamera() {
+                    if (!kameraAktif || sudahDilancarkan) return;
+                    if (videoEl.readyState >= 2) {
+                        await mpHands.send({ image: videoEl });
+                    }
+                    requestAnimationFrame(prosesBingkaiKamera);
+                }
+                requestAnimationFrame(prosesBingkaiKamera);
+
+            } catch (err) {
+                console.warn("Akses kamera tidak dibenarkan atau tiada kamera:", err);
+                kameraAktif = false;
+                statusTeks.textContent = "Tunjukkan Tangan / Sentuh";
+                btnAktifKamera.classList.remove('hidden');
+            }
+        }
+
+        function hentiKameraPengesan() {
+            kameraAktif = false;
+            tanganDikesanKamera = false;
+            const videoEl = document.getElementById('kameraVideo');
+            if (videoEl && videoEl.srcObject) {
+                videoEl.srcObject.getTracks().forEach(track => track.stop());
+                videoEl.srcObject = null;
+            }
+        }
+
+        // Sandaran sentuhan manual jika pengguna menyentuh bulatan pengimbas
+        window.mulaImbasManual = function(e) {
+            if (e) e.preventDefault();
+            sentuhanManualAktif = true;
+            mulaImbas();
+        };
+
+        window.batalImbasManual = function() {
+            if (!sentuhanManualAktif) return;
+            sentuhanManualAktif = false;
+            if (!tanganDikesanKamera) {
+                batalImbas();
+            }
+        };
+
+        // Mula mengimbas apabila tapak tangan perasmi dikesan
         function mulaImbas(e) {
             if (e) e.preventDefault();
             if (sudahDilancarkan || sedangMengimbas) return;
 
-            inisialisasiAudio();
+            try { inisialisasiAudio(); } catch (err) {}
             sedangMengimbas = true;
 
             const container = document.getElementById('scannerContainer');
@@ -665,20 +809,24 @@
             const statusTeks = document.getElementById('statusTeks');
 
             container.classList.add('scanning');
-            handIcon.classList.remove('text-gold-400');
+            handIcon.classList.remove('text-gold-400', 'text-gold-400/90');
             handIcon.classList.add('text-sky-400');
-            statusTeks.textContent = "Mengesahkan Biometrik Perasmi...";
-            statusTeks.classList.replace('text-gold-400', 'text-sky-400');
+            statusTeks.textContent = "Tapak Tangan Dikesan • Mengimbas...";
+            statusTeks.classList.remove('text-gold-400');
+            statusTeks.classList.add('text-sky-400');
 
             // Jalankan kemajuan setiap 30ms (lebih kurang 3 saat untuk 100%)
+            clearInterval(intervalImbasan);
             intervalImbasan = setInterval(() => {
                 kemajuan += 1;
                 kemaskiniUIImbasan();
 
                 // Bunyi beep futuristik setiap 10%
                 if (kemajuan % 10 === 0 && synthScan) {
-                    const nota = 300 + (kemajuan * 5);
-                    synthScan.triggerAttackRelease(nota, "32n", getSafeTime());
+                    try {
+                        const nota = 300 + (kemajuan * 5);
+                        synthScan.triggerAttackRelease(nota, "32n", getSafeTime());
+                    } catch (err) {}
                 }
 
                 if (kemajuan >= 100) {
@@ -688,7 +836,7 @@
             }, 30);
         }
 
-        // Jika perasmi mengangkat tangan sebelum 100%
+        // Jika perasmi mengalihkan tangan sebelum 100%
         function batalImbas() {
             if (!sedangMengimbas || sudahDilancarkan) return;
 
@@ -701,16 +849,17 @@
 
             container.classList.remove('scanning');
             handIcon.classList.remove('text-sky-400');
-            handIcon.classList.add('text-gold-400');
-            statusTeks.textContent = "Imbasan Terhenti. Sila Tekan Semula";
-            statusTeks.classList.replace('text-sky-400', 'text-gold-400');
+            handIcon.classList.add('text-gold-400/90');
+            statusTeks.textContent = "Tangan Dialihkan • Tunjukkan Semula";
+            statusTeks.classList.remove('text-sky-400');
+            statusTeks.classList.add('text-gold-400');
 
             // Undurkan bar kemajuan secara perlahan
             const intervalUndur = setInterval(() => {
                 if (sedangMengimbas || kemajuan <= 0) {
                     clearInterval(intervalUndur);
                     if (kemajuan <= 0) {
-                        statusTeks.textContent = "Sedia Untuk Imbasan";
+                        statusTeks.textContent = kameraAktif ? "Tunjukkan Tapak Tangan" : "Tunjukkan Tangan / Sentuh";
                     }
                     return;
                 }
@@ -729,6 +878,7 @@
         function selesaiPelancaran() {
             sudahDilancarkan = true;
             sedangMengimbas = false;
+            hentiKameraPengesan();
 
             const statusTeks = document.getElementById('statusTeks');
             statusTeks.textContent = "AKSES DISAHKAN!";
@@ -736,10 +886,12 @@
 
             // Mainkan muzik keraian (Fanfare)
             if (synthFanfare) {
-                synthFanfare.triggerAttackRelease(["C4", "E4", "G4"], "8n", getSafeTime(0.02));
-                synthFanfare.triggerAttackRelease(["E4", "G4", "C5"], "8n", getSafeTime(0.17));
-                synthFanfare.triggerAttackRelease(["G4", "C5", "E5"], "8n", getSafeTime(0.32));
-                synthFanfare.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", getSafeTime(0.47));
+                try {
+                    synthFanfare.triggerAttackRelease(["C4", "E4", "G4"], "8n", getSafeTime(0.02));
+                    synthFanfare.triggerAttackRelease(["E4", "G4", "C5"], "8n", getSafeTime(0.17));
+                    synthFanfare.triggerAttackRelease(["G4", "C5", "E5"], "8n", getSafeTime(0.32));
+                    synthFanfare.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", getSafeTime(0.47));
+                } catch (err) {}
             }
 
             // Mulakan lagu tema keraian selepas fanfare pembukaan
@@ -781,8 +933,10 @@
 
                     // Bunyi chirp digital futuristik setiap kali panel muncul
                     if (synthScan) {
-                        const freq = 520 + (idx * 75);
-                        synthScan.triggerAttackRelease(freq, "32n", getSafeTime());
+                        try {
+                            const freq = 520 + (idx * 75);
+                            synthScan.triggerAttackRelease(freq, "32n", getSafeTime());
+                        } catch (err) {}
                     }
 
                     // Jika panel 6 (Senarai Anugerah) muncul, dedahkan item anugerah satu per satu
@@ -794,7 +948,7 @@
                             }, 180 + (i * 120));
                         });
                     }
-                }, idx * 450); // Jarak masa 450ms antara setiap panel
+                }, idx * 450);
             });
         }
 
@@ -819,6 +973,8 @@
         function resetGimik() {
             sudahDilancarkan = false;
             sedangMengimbas = false;
+            tanganDikesanKamera = false;
+            sentuhanManualAktif = false;
             kemajuan = 0;
             kemaskiniUIImbasan();
             hentiMuzikKeraian();
@@ -826,12 +982,14 @@
             const container = document.getElementById('scannerContainer');
             const handIcon = document.getElementById('handIcon');
             const statusTeks = document.getElementById('statusTeks');
+            const panduanOverlay = document.getElementById('panduanTanganOverlay');
 
             container.classList.remove('scanning');
+            panduanOverlay.classList.remove('opacity-20');
             handIcon.classList.remove('text-sky-400');
-            handIcon.classList.add('text-gold-400');
-            statusTeks.textContent = "Sedia Untuk Imbasan";
-            statusTeks.className = "text-gold-400 uppercase tracking-wider";
+            handIcon.classList.add('text-gold-400/90');
+            statusTeks.textContent = "Menghidupkan Kamera...";
+            statusTeks.className = "text-gold-400 uppercase tracking-wider truncate";
 
             const skrinGimik = document.getElementById('skrinGimik');
             const skrinInfo = document.getElementById('skrinInfo');
@@ -848,6 +1006,7 @@
             skrinGimik.classList.remove('hidden');
             setTimeout(() => {
                 skrinGimik.classList.remove('opacity-0', 'scale-95');
+                mulakanKameraPengesan();
             }, 50);
         }
 
@@ -887,7 +1046,6 @@
                 containerAnugerah.appendChild(kad);
             });
 
-            // Jika sudah dilancarkan (contohnya selepas edit tetapan), pastikan item anugerah kekal terdedah
             if (sudahDilancarkan) {
                 document.querySelectorAll('.anugerah-item').forEach(el => el.classList.add('revealed'));
             }
@@ -904,7 +1062,6 @@
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                // Kecilkan resolusi sedikit jika fail terlalu besar supaya muat dalam localStorage
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
@@ -943,7 +1100,6 @@
         function toggleModalTetapan() {
             const modal = document.getElementById('modalTetapan');
             if (modal.classList.contains('hidden')) {
-                // Isi borang dengan data semasa
                 document.getElementById('inputSekolah').value = dataMajlis.sekolah;
                 document.getElementById('inputMajlis').value = dataMajlis.majlis;
                 document.getElementById('inputPerasmi').value = dataMajlis.perasmi;
@@ -1011,9 +1167,10 @@
             }, 3000);
         }
 
-        // Jalankan paparan awal semasa laman dibuka
+        // Jalankan paparan awal & hidupkan kamera pengesan semasa laman dibuka
         window.onload = function() {
             paparDataMajlis();
+            mulakanKameraPengesan();
         };
     </script>
 </body>
