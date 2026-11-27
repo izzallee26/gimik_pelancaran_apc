@@ -162,6 +162,24 @@
             transform: translateX(0);
         }
 
+        /* Animasi Video Gimik Terbina Dalam (Sinematik) */
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.08); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes zoomReveal {
+            0% { transform: scale(0.7); opacity: 0; letter-spacing: 0.4em; }
+            40% { opacity: 1; }
+            100% { transform: scale(1); opacity: 1; letter-spacing: 0.12em; }
+        }
+        .gimik-cinematic-ring {
+            animation: spinSlow 8s linear infinite;
+        }
+        .gimik-cinematic-title {
+            animation: zoomReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -270,6 +288,47 @@
             </p>
         </div>
     </main>
+
+    <!-- ========================================== -->
+    <!-- SKRIN 1.5: VIDEO GIMIK PELANCARAN          -->
+    <!-- ========================================== -->
+    <section id="skrinVideo" class="fixed inset-0 z-30 bg-black hidden flex flex-col items-center justify-center overflow-hidden">
+        <!-- Pemain Video MP4/WebM (Jika fail video dimuat naik/ditetapkan) -->
+        <video id="videoGimikPlayer" class="hidden w-full h-full object-cover" playsinline onended="tamatVideoGimik()"></video>
+
+        <!-- Animasi Video Gimik Sinematik Terbina Dalam (Lalai jika tiada fail video) -->
+        <div id="gimikSinematikDefault" class="relative w-full h-full flex flex-col items-center justify-center bg-luxury p-6 text-center overflow-hidden">
+            <!-- Gelung Cahaya Sinematik -->
+            <div class="gimik-cinematic-ring absolute w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] rounded-full border-2 border-dashed border-gold-400/30 pointer-events-none"></div>
+            <div class="gimik-cinematic-ring absolute w-[240px] h-[240px] sm:w-[380px] sm:h-[380px] rounded-full border border-sky-400/40 pointer-events-none" style="animation-direction: reverse; animation-duration: 6s;"></div>
+            
+            <div class="relative z-10 max-w-4xl space-y-4">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-xs sm:text-sm font-bold tracking-widest uppercase animate-pulse">
+                    <i class="fa-solid fa-crown"></i> Dengan Segala Hormatnya Merasmikan
+                </div>
+                <h2 id="videoTajukMajlis" class="gimik-cinematic-title font-serif text-3xl sm:text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-white to-gold-400 drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]">
+                    MAJLIS APRESIASI MURID 2026
+                </h2>
+                <p id="videoNamaSekolah" class="text-sky-300 text-base sm:text-xl font-semibold tracking-widest uppercase">
+                    SK CHINTA MATA
+                </p>
+                <div class="w-32 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent mx-auto my-4"></div>
+                <p class="text-slate-300 text-sm sm:text-lg">
+                    Disempurnakan oleh: <span id="videoNamaPerasmi" class="text-gold-400 font-bold">Yang Berbahagia Pegawai PPD Tenom</span>
+                </p>
+            </div>
+
+            <!-- Bar Kemajuan Video Gimik -->
+            <div class="absolute bottom-14 w-64 sm:w-96 bg-slate-800/80 h-1.5 rounded-full overflow-hidden border border-slate-700">
+                <div id="videoProgressBar" class="h-full w-0 bg-gradient-to-r from-gold-400 to-sky-400 transition-all duration-100"></div>
+            </div>
+        </div>
+
+        <!-- Butang Langkau Video (Untuk AJK jika perlu terus ke paparan panel) -->
+        <button onclick="tamatVideoGimik()" class="absolute bottom-4 right-4 z-40 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 px-4 py-2 rounded-xl text-xs font-medium backdrop-blur-md transition flex items-center gap-2 shadow-lg">
+            <span>Langkau ke Paparan Info</span> <i class="fa-solid fa-forward-step"></i>
+        </button>
+    </section>
 
     <!-- ========================================== -->
     <!-- SKRIN 2: PAPARAN MAKLUMAT RASMI MAJLIS     -->
@@ -462,6 +521,36 @@
                 </div>
 
                 <div>
+                    <label class="block text-slate-300 font-medium mb-1">Video Gimik Pelancaran (Pilihan - MP4/WebM)</label>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-1">
+                        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 transition shrink-0">
+                            <i class="fa-solid fa-film"></i> Pilih Video Dari Peranti
+                            <input type="file" id="inputVideoFile" accept="video/mp4,video/webm,video/*" onchange="muatNaikVideo(event)" class="hidden">
+                        </label>
+                        <input type="text" id="inputVideoUrl" placeholder="Atau tampal pautan URL video .mp4 (Kosongkan untuk animasi lalai)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <p id="statusFailVideo" class="text-xs text-slate-500">Jika kosong, animasi gimik sinematik terbina dalam akan dimainkan.</p>
+                        <button type="button" onclick="padamVideoGimik()" class="text-[11px] text-red-400 hover:underline">Guna Lalai</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Muzik Latar / Lagu Pelancaran (Pilihan - MP3/WAV/OGG)</label>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-1">
+                        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 transition shrink-0">
+                            <i class="fa-solid fa-music"></i> Pilih Muzik Dari Peranti
+                            <input type="file" id="inputAudioFile" accept="audio/*" onchange="muatNaikAudio(event)" class="hidden">
+                        </label>
+                        <input type="text" id="inputAudioUrl" placeholder="Atau tampal pautan URL audio .mp3 (Kosongkan untuk muzik lalai)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-emerald-400">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <p id="statusFailAudio" class="text-xs text-slate-500">Jika kosong, muzik keraian terbina dalam akan dimainkan.</p>
+                        <button type="button" onclick="padamAudioGimik()" class="text-[11px] text-red-400 hover:underline">Guna Lalai</button>
+                    </div>
+                </div>
+
+                <div>
                     <label class="block text-slate-300 font-medium mb-1">Senarai Anugerah (Satu anugerah setiap baris)</label>
                     <textarea id="inputAnugerah" rows="5" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required></textarea>
                 </div>
@@ -498,6 +587,8 @@
             masa: "7.30 Pagi - 12.00 Tengahari",
             lokasi: "Dewan Terbuka SAN Chinta Mata",
             poster: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
+            videoUrl: "",
+            audioUrl: "",
             anugerah: [
                 "Kluster Kecemerlangan Akademik",
                 "Kluster Sahsiah dan Kepimpinan",
@@ -528,6 +619,10 @@
         let kameraAktif = false;
         let mpHands = null;
         let masaTerakhirTanganDikesan = 0;
+        let videoBlobUrl = null;
+        let timerVideoDefault = null;
+        let audioBlobUrl = null;
+        let customAudioPlayer = null;
 
         // Sintesis Bunyi menggunakan Tone.js
         let synthScan = null;
@@ -568,6 +663,31 @@
 
         // Memulakan lagu/melodi keraian yang megah selepas pelancaran
         function mulaMuzikKeraian() {
+            const sumberAudio = audioBlobUrl || (dataMajlis.audioUrl && dataMajlis.audioUrl.trim() !== "" ? dataMajlis.audioUrl.trim() : "");
+
+            // Jika pengguna memuat naik fail muzik sendiri atau menetapkan URL audio
+            if (sumberAudio) {
+                if (!customAudioPlayer) {
+                    customAudioPlayer = new Audio();
+                    customAudioPlayer.loop = true;
+                }
+                if (customAudioPlayer.src !== sumberAudio) {
+                    customAudioPlayer.src = sumberAudio;
+                }
+                customAudioPlayer.play().then(() => {
+                    muzikAktif = true;
+                    kemaskiniButangAudio();
+                }).catch(err => {
+                    console.warn("Gagal memainkan fail muzik pilihan, beralih ke muzik lalai:", err);
+                    mulaMuzikSintesisLalai();
+                });
+                return;
+            }
+
+            mulaMuzikSintesisLalai();
+        }
+
+        function mulaMuzikSintesisLalai() {
             if (loopMuzik || typeof Tone === 'undefined') return;
 
             if (!synthMelodi) {
@@ -586,7 +706,6 @@
                 synthBass.volume.value = -10;
             }
 
-            // Susunan melodi keraian majlis (16 langkah / 2 bar)
             const corakLagu = [
                 { kord: ["C4", "E4", "G4"], bass: "C2", melodi: "G5" },
                 { kord: null, bass: null, melodi: null },
@@ -629,6 +748,10 @@
         }
 
         function hentiMuzikKeraian() {
+            if (customAudioPlayer) {
+                customAudioPlayer.pause();
+                customAudioPlayer.currentTime = 0;
+            }
             if (loopMuzik) {
                 Tone.Transport.stop();
                 loopMuzik.dispose();
@@ -637,6 +760,18 @@
         }
 
         function toggleMuzik() {
+            if (customAudioPlayer && customAudioPlayer.src) {
+                if (muzikAktif) {
+                    customAudioPlayer.pause();
+                    muzikAktif = false;
+                } else {
+                    customAudioPlayer.play();
+                    muzikAktif = true;
+                }
+                kemaskiniButangAudio();
+                return;
+            }
+
             if (!loopMuzik) return;
             if (muzikAktif) {
                 Tone.Transport.pause();
@@ -665,26 +800,40 @@
             }
         }
 
-        // ========================================================
-        // SISTEM PENGESANAN TAPAK TANGAN MELALUI KAMERA (MEDIAPIPE)
-        // ========================================================
+        // ==========================================
+        // PENGESANAN TAPAK TANGAN MELALUI KAMERA
+        // ==========================================
         async function mulakanKameraPengesan() {
             const statusTeks = document.getElementById('statusTeks');
-            const btnAktifKamera = document.getElementById('btnAktifKamera');
-            const videoEl = document.getElementById('kameraVideo');
-            const canvasEl = document.getElementById('kameraCanvas');
-            const ctx = canvasEl.getContext('2d');
+            const btnAktif = document.getElementById('btnAktifKamera');
+            const videoElement = document.getElementById('kameraVideo');
+            const canvasElement = document.getElementById('kameraCanvas');
+            const canvasCtx = canvasElement.getContext('2d');
 
-            if (typeof Hands === 'undefined') {
-                statusTeks.textContent = "Sedia (Sentuh Untuk Imbas)";
+            if (kameraAktif) {
+                statusTeks.textContent = "Tunjukkan Tapak Tangan";
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusTeks.textContent = "Sentuh Bulatan Untuk Imbas";
                 return;
             }
 
             try {
-                statusTeks.textContent = "Menyambung Kamera...";
-                btnAktifKamera.classList.add('hidden');
+                statusTeks.textContent = "Meminta Akses Kamera...";
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                videoElement.srcObject = stream;
+                await videoElement.play();
 
-                if (!mpHands) {
+                kameraAktif = true;
+                btnAktif.classList.add('hidden');
+                statusTeks.textContent = "Tunjukkan Tapak Tangan";
+
+                if (typeof Hands !== 'undefined' && !mpHands) {
                     mpHands = new Hands({
                         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
                     });
@@ -696,92 +845,59 @@
                         minTrackingConfidence: 0.6
                     });
 
-                    mpHands.onResults((results) => {
+                    mpHands.onResults((keputusan) => {
                         if (sudahDilancarkan) return;
 
-                        if (videoEl.videoWidth && canvasEl.width !== videoEl.videoWidth) {
-                            canvasEl.width = videoEl.videoWidth;
-                            canvasEl.height = videoEl.videoHeight;
-                        }
+                        canvasElement.width = videoElement.videoWidth || 320;
+                        canvasElement.height = videoElement.videoHeight || 240;
 
-                        ctx.save();
-                        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+                        canvasCtx.save();
+                        canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+                        canvasCtx.translate(canvasElement.width, 0);
+                        canvasCtx.scale(-1, 1);
+                        canvasCtx.drawImage(keputusan.image, 0, 0, canvasElement.width, canvasElement.height);
 
-                        // Cerminkan paparan kamera supaya selari dengan pergerakan tangan perasmi
-                        ctx.translate(canvasEl.width, 0);
-                        ctx.scale(-1, 1);
-                        ctx.drawImage(results.image, 0, 0, canvasEl.width, canvasEl.height);
-
-                        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-                            const landmarks = results.multiHandLandmarks[0];
+                        if (keputusan.multiHandLandmarks && keputusan.multiHandLandmarks.length > 0) {
+                            tanganDikesanKamera = true;
                             masaTerakhirTanganDikesan = Date.now();
 
-                            // Lukis rangka biometrik jari dan sendi secara futuristik
-                            if (typeof drawConnectors !== 'undefined' && typeof HAND_CONNECTIONS !== 'undefined') {
-                                drawConnectors(ctx, landmarks, HAND_CONNECTIONS, { color: '#38BDF8', lineWidth: 3 });
-                                drawLandmarks(ctx, landmarks, { color: '#FACC15', lineWidth: 1, radius: 4 });
-                            }
-
-                            if (!tanganDikesanKamera) {
-                                tanganDikesanKamera = true;
-                                document.getElementById('panduanTanganOverlay').classList.add('opacity-20');
-                                mulaImbas();
-                            }
-                        } else {
-                            // Beri penampan 350ms sebelum membatalkan jika kamera terlepas bingkai seketika
-                            if (tanganDikesanKamera && (Date.now() - masaTerakhirTanganDikesan > 350)) {
-                                tanganDikesanKamera = false;
-                                document.getElementById('panduanTanganOverlay').classList.remove('opacity-20');
-                                if (!sentuhanManualAktif) {
-                                    batalImbas();
+                            for (const landmarks of keputusan.multiHandLandmarks) {
+                                if (typeof drawConnectors !== 'undefined' && typeof HAND_CONNECTIONS !== 'undefined') {
+                                    drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#38BDF8', lineWidth: 3 });
+                                }
+                                if (typeof drawLandmarks !== 'undefined') {
+                                    drawLandmarks(canvasCtx, landmarks, { color: '#FACC15', lineWidth: 1, radius: 4 });
                                 }
                             }
+                            mulaImbas();
+                        } else {
+                            tanganDikesanKamera = false;
+                            if (!sentuhanManualAktif && sedangMengimbas && (Date.now() - masaTerakhirTanganDikesan > 350)) {
+                                batalImbas();
+                            }
                         }
-
-                        ctx.restore();
+                        canvasCtx.restore();
                     });
                 }
 
-                // Minta akses kamera hadapan peranti
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-                    audio: false
-                });
-                videoEl.srcObject = stream;
-                await videoEl.play();
-                kameraAktif = true;
-
-                statusTeks.textContent = "Tunjukkan Tapak Tangan";
-
-                // Gelung pemprosesan bingkai video
-                async function prosesBingkaiKamera() {
-                    if (!kameraAktif || sudahDilancarkan) return;
-                    if (videoEl.readyState >= 2) {
-                        await mpHands.send({ image: videoEl });
+                async function gelungKesanTangan() {
+                    if (!kameraAktif) return;
+                    if (!sudahDilancarkan && mpHands && videoElement.readyState >= 2) {
+                        try {
+                            await mpHands.send({ image: videoElement });
+                        } catch (err) {}
                     }
-                    requestAnimationFrame(prosesBingkaiKamera);
+                    requestAnimationFrame(gelungKesanTangan);
                 }
-                requestAnimationFrame(prosesBingkaiKamera);
+                gelungKesanTangan();
 
             } catch (err) {
-                console.warn("Akses kamera tidak dibenarkan atau tiada kamera:", err);
-                kameraAktif = false;
-                statusTeks.textContent = "Tunjukkan Tangan / Sentuh";
-                btnAktifKamera.classList.remove('hidden');
+                console.warn("Kamera tidak dapat diakses:", err);
+                statusTeks.textContent = "Sentuh Bulatan Untuk Imbas";
+                btnAktif.classList.remove('hidden');
             }
         }
 
-        function hentiKameraPengesan() {
-            kameraAktif = false;
-            tanganDikesanKamera = false;
-            const videoEl = document.getElementById('kameraVideo');
-            if (videoEl && videoEl.srcObject) {
-                videoEl.srcObject.getTracks().forEach(track => track.stop());
-                videoEl.srcObject = null;
-            }
-        }
-
-        // Sandaran sentuhan manual jika pengguna menyentuh bulatan pengimbas
         window.mulaImbasManual = function(e) {
             if (e) e.preventDefault();
             sentuhanManualAktif = true;
@@ -789,39 +905,34 @@
         };
 
         window.batalImbasManual = function() {
-            if (!sentuhanManualAktif) return;
             sentuhanManualAktif = false;
             if (!tanganDikesanKamera) {
                 batalImbas();
             }
         };
 
-        // Mula mengimbas apabila tapak tangan perasmi dikesan
-        function mulaImbas(e) {
-            if (e) e.preventDefault();
+        function mulaImbas() {
             if (sudahDilancarkan || sedangMengimbas) return;
 
-            try { inisialisasiAudio(); } catch (err) {}
+            inisialisasiAudio();
             sedangMengimbas = true;
 
             const container = document.getElementById('scannerContainer');
             const handIcon = document.getElementById('handIcon');
             const statusTeks = document.getElementById('statusTeks');
+            const panduanOverlay = document.getElementById('panduanTanganOverlay');
 
             container.classList.add('scanning');
-            handIcon.classList.remove('text-gold-400', 'text-gold-400/90');
+            if (tanganDikesanKamera) panduanOverlay.classList.add('opacity-20');
+            handIcon.classList.remove('text-gold-400/90');
             handIcon.classList.add('text-sky-400');
-            statusTeks.textContent = "Tapak Tangan Dikesan • Mengimbas...";
-            statusTeks.classList.remove('text-gold-400');
-            statusTeks.classList.add('text-sky-400');
+            statusTeks.textContent = "Mengesahkan Tapak Tangan...";
+            statusTeks.classList.replace('text-gold-400', 'text-sky-400');
 
-            // Jalankan kemajuan setiap 30ms (lebih kurang 3 saat untuk 100%)
-            clearInterval(intervalImbasan);
             intervalImbasan = setInterval(() => {
                 kemajuan += 1;
                 kemaskiniUIImbasan();
 
-                // Bunyi beep futuristik setiap 10%
                 if (kemajuan % 10 === 0 && synthScan) {
                     try {
                         const nota = 300 + (kemajuan * 5);
@@ -836,7 +947,6 @@
             }, 30);
         }
 
-        // Jika perasmi mengalihkan tangan sebelum 100%
         function batalImbas() {
             if (!sedangMengimbas || sudahDilancarkan) return;
 
@@ -846,20 +956,20 @@
             const container = document.getElementById('scannerContainer');
             const handIcon = document.getElementById('handIcon');
             const statusTeks = document.getElementById('statusTeks');
+            const panduanOverlay = document.getElementById('panduanTanganOverlay');
 
             container.classList.remove('scanning');
+            panduanOverlay.classList.remove('opacity-20');
             handIcon.classList.remove('text-sky-400');
             handIcon.classList.add('text-gold-400/90');
-            statusTeks.textContent = "Tangan Dialihkan • Tunjukkan Semula";
-            statusTeks.classList.remove('text-sky-400');
-            statusTeks.classList.add('text-gold-400');
+            statusTeks.textContent = kameraAktif ? "Tangan Terkeluar. Tunjukkan Semula" : "Imbasan Terhenti. Sila Sentuh Semula";
+            statusTeks.classList.replace('text-sky-400', 'text-gold-400');
 
-            // Undurkan bar kemajuan secara perlahan
             const intervalUndur = setInterval(() => {
                 if (sedangMengimbas || kemajuan <= 0) {
                     clearInterval(intervalUndur);
                     if (kemajuan <= 0) {
-                        statusTeks.textContent = kameraAktif ? "Tunjukkan Tapak Tangan" : "Tunjukkan Tangan / Sentuh";
+                        statusTeks.textContent = kameraAktif ? "Tunjukkan Tapak Tangan" : "Sentuh Bulatan Untuk Imbas";
                     }
                     return;
                 }
@@ -874,17 +984,15 @@
             document.getElementById('peratusTeks').textContent = kemajuan + '%';
         }
 
-        // Apabila imbasan mencapai 100% -> Gimik Berjaya!
+        // Apabila imbasan mencapai 100% -> Gimik Berjaya! Mainkan Video Gimik dahulu
         function selesaiPelancaran() {
             sudahDilancarkan = true;
             sedangMengimbas = false;
-            hentiKameraPengesan();
 
             const statusTeks = document.getElementById('statusTeks');
             statusTeks.textContent = "AKSES DISAHKAN!";
             statusTeks.classList.replace('text-sky-400', 'text-emerald-400');
 
-            // Mainkan muzik keraian (Fanfare)
             if (synthFanfare) {
                 try {
                     synthFanfare.triggerAttackRelease(["C4", "E4", "G4"], "8n", getSafeTime(0.02));
@@ -894,32 +1002,109 @@
                 } catch (err) {}
             }
 
-            // Mulakan lagu tema keraian selepas fanfare pembukaan
             setTimeout(() => {
                 if (sudahDilancarkan) mulaMuzikKeraian();
             }, 1100);
 
-            // Cetuskan Konfeti Emas & Biru
             ciptaKonfeti();
 
-            // Transisi ke Skrin Maklumat Majlis
             setTimeout(() => {
                 const skrinGimik = document.getElementById('skrinGimik');
-                const skrinInfo = document.getElementById('skrinInfo');
-                const btnReset = document.getElementById('btnReset');
-                const btnAudio = document.getElementById('btnAudio');
-
                 skrinGimik.classList.add('opacity-0', 'scale-95');
                 setTimeout(() => {
                     skrinGimik.classList.add('hidden');
-                    skrinInfo.classList.remove('hidden');
-                    btnReset.classList.remove('hidden');
-                    btnAudio.classList.remove('hidden');
+                    mulakanVideoGimik();
+                }, 450);
+            }, 500);
+        }
 
-                    // Paparkan panel satu per satu secara futuristik
-                    dedahPanelBerperingkat();
-                }, 500);
-            }, 600);
+        function mulakanVideoGimik() {
+            const skrinVideo = document.getElementById('skrinVideo');
+            const videoPlayer = document.getElementById('videoGimikPlayer');
+            const gimikDefault = document.getElementById('gimikSinematikDefault');
+
+            document.getElementById('videoTajukMajlis').textContent = dataMajlis.majlis;
+            document.getElementById('videoNamaSekolah').textContent = dataMajlis.sekolah;
+            document.getElementById('videoNamaPerasmi').textContent = dataMajlis.perasmi;
+
+            skrinVideo.classList.remove('hidden');
+
+            const sumberVideo = videoBlobUrl || (dataMajlis.videoUrl && dataMajlis.videoUrl.trim() !== "" ? dataMajlis.videoUrl.trim() : "");
+
+            if (sumberVideo) {
+                gimikDefault.classList.add('hidden');
+                videoPlayer.classList.remove('hidden');
+                videoPlayer.src = sumberVideo;
+                videoPlayer.currentTime = 0;
+
+                if (muzikAktif) {
+                    if (customAudioPlayer && !customAudioPlayer.paused) customAudioPlayer.pause();
+                    if (loopMuzik) Tone.Transport.pause();
+                }
+
+                videoPlayer.play().catch(err => {
+                    console.warn("Autoplay video disekat atau format tidak disokong, beralih ke gimik lalai:", err);
+                    videoPlayer.classList.add('hidden');
+                    gimikDefault.classList.remove('hidden');
+                    jalankanAnimasiGimikDefault();
+                });
+            } else {
+                videoPlayer.classList.add('hidden');
+                gimikDefault.classList.remove('hidden');
+                jalankanAnimasiGimikDefault();
+            }
+        }
+
+        // Animasi video gimik sinematik terbina dalam (5.5 saat)
+        function jalankanAnimasiGimikDefault() {
+            const bar = document.getElementById('videoProgressBar');
+            let prog = 0;
+            bar.style.width = '0%';
+
+            clearInterval(timerVideoDefault);
+            timerVideoDefault = setInterval(() => {
+                prog += 2;
+                bar.style.width = prog + '%';
+                if (prog >= 100) {
+                    clearInterval(timerVideoDefault);
+                    tamatVideoGimik();
+                }
+            }, 110); // ~5.5 saat
+        }
+
+        // Dipanggil apabila video gimik tamat atau dilangkau -> Terus dedahkan panel satu per satu
+        function tamatVideoGimik() {
+            clearInterval(timerVideoDefault);
+            const skrinVideo = document.getElementById('skrinVideo');
+            const videoPlayer = document.getElementById('videoGimikPlayer');
+            const skrinInfo = document.getElementById('skrinInfo');
+            const btnReset = document.getElementById('btnReset');
+            const btnAudio = document.getElementById('btnAudio');
+
+            if (!videoPlayer.paused) {
+                videoPlayer.pause();
+            }
+            videoPlayer.classList.add('hidden');
+            skrinVideo.classList.add('hidden');
+
+            // Sambung semula muzik keraian jika ia aktif
+            if (muzikAktif) {
+                if (customAudioPlayer && customAudioPlayer.src) {
+                    customAudioPlayer.play().catch(() => {});
+                } else if (loopMuzik && Tone.Transport.state !== 'started') {
+                    Tone.Transport.start();
+                }
+            }
+
+            // Cetuskan konfeti kedua semasa pembukaan panel
+            ciptaKonfeti();
+
+            skrinInfo.classList.remove('hidden');
+            btnReset.classList.remove('hidden');
+            btnAudio.classList.remove('hidden');
+
+            // Paparkan panel satu per satu secara futuristik
+            dedahPanelBerperingkat();
         }
 
         // Fungsi mendedahkan panel satu per satu dengan kesan bunyi & hologram
@@ -978,6 +1163,12 @@
             kemajuan = 0;
             kemaskiniUIImbasan();
             hentiMuzikKeraian();
+            clearInterval(timerVideoDefault);
+
+            const skrinVideo = document.getElementById('skrinVideo');
+            const videoPlayer = document.getElementById('videoGimikPlayer');
+            if (videoPlayer && !videoPlayer.paused) videoPlayer.pause();
+            if (skrinVideo) skrinVideo.classList.add('hidden');
 
             const container = document.getElementById('scannerContainer');
             const handIcon = document.getElementById('handIcon');
@@ -1087,9 +1278,72 @@
             reader.readAsDataURL(fail);
         }
 
+        // Fungsi muat naik fail video gimik dari peranti (menggunakan ObjectURL supaya ringan & lancar)
+        function muatNaikVideo(event) {
+            const fail = event.target.files[0];
+            if (!fail) return;
+
+            if (videoBlobUrl) {
+                URL.revokeObjectURL(videoBlobUrl);
+            }
+            videoBlobUrl = URL.createObjectURL(fail);
+            document.getElementById('inputVideoUrl').value = `[Fail Dipilih: ${fail.name}]`;
+            const statusEl = document.getElementById('statusFailVideo');
+            statusEl.textContent = `Video "${fail.name}" sedia dimainkan semasa pelancaran!`;
+            statusEl.className = "text-xs text-emerald-400";
+        }
+
+        function padamVideoGimik() {
+            if (videoBlobUrl) {
+                URL.revokeObjectURL(videoBlobUrl);
+                videoBlobUrl = null;
+            }
+            dataMajlis.videoUrl = "";
+            document.getElementById('inputVideoUrl').value = "";
+            document.getElementById('inputVideoFile').value = "";
+            const statusEl = document.getElementById('statusFailVideo');
+            statusEl.textContent = "Video ditetapkan semula kepada animasi sinematik terbina dalam.";
+            statusEl.className = "text-xs text-slate-500";
+        }
+
+        // Fungsi muat naik fail muzik dari peranti
+        function muatNaikAudio(event) {
+            const fail = event.target.files[0];
+            if (!fail) return;
+
+            if (audioBlobUrl) {
+                URL.revokeObjectURL(audioBlobUrl);
+            }
+            audioBlobUrl = URL.createObjectURL(fail);
+            document.getElementById('inputAudioUrl').value = `[Fail Muzik: ${fail.name}]`;
+            const statusEl = document.getElementById('statusFailAudio');
+            statusEl.textContent = `Muzik "${fail.name}" sedia dimainkan semasa pelancaran!`;
+            statusEl.className = "text-xs text-emerald-400";
+        }
+
+        function padamAudioGimik() {
+            if (audioBlobUrl) {
+                URL.revokeObjectURL(audioBlobUrl);
+                audioBlobUrl = null;
+            }
+            if (customAudioPlayer) {
+                customAudioPlayer.pause();
+                customAudioPlayer.removeAttribute('src');
+                customAudioPlayer = null;
+            }
+            dataMajlis.audioUrl = "";
+            document.getElementById('inputAudioUrl').value = "";
+            document.getElementById('inputAudioFile').value = "";
+            const statusEl = document.getElementById('statusFailAudio');
+            statusEl.textContent = "Muzik ditetapkan semula kepada muzik keraian terbina dalam.";
+            statusEl.className = "text-xs text-slate-500";
+        }
+
         // Reset semula ke data lalai asal
         function setSemulaDataLalai() {
             localStorage.removeItem('gimikApresiasiData_SKCM');
+            padamVideoGimik();
+            padamAudioGimik();
             dataMajlis = JSON.parse(JSON.stringify(DATA_LALAI_ASAL));
             paparDataMajlis();
             toggleModalTetapan();
@@ -1107,6 +1361,8 @@
                 document.getElementById('inputMasa').value = dataMajlis.masa;
                 document.getElementById('inputLokasi').value = dataMajlis.lokasi;
                 document.getElementById('inputPoster').value = dataMajlis.poster;
+                document.getElementById('inputVideoUrl').value = videoBlobUrl ? "[Fail Video Dari Peranti Aktif]" : (dataMajlis.videoUrl || "");
+                document.getElementById('inputAudioUrl').value = audioBlobUrl ? "[Fail Muzik Dari Peranti Aktif]" : (dataMajlis.audioUrl || "");
                 document.getElementById('inputAnugerah').value = dataMajlis.anugerah.join('\n');
                 document.getElementById('statusFailPoster').textContent = "Sokongan fail JPG, PNG, WEBP atau pautan URL.";
                 document.getElementById('statusFailPoster').className = "text-xs text-slate-500";
@@ -1123,6 +1379,12 @@
                 .map(baris => baris.trim())
                 .filter(baris => baris !== '');
 
+            const inputVideoVal = document.getElementById('inputVideoUrl').value.trim();
+            const urlVideoSah = inputVideoVal.startsWith('[Fail') ? (dataMajlis.videoUrl || "") : inputVideoVal;
+
+            const inputAudioVal = document.getElementById('inputAudioUrl').value.trim();
+            const urlAudioSah = inputAudioVal.startsWith('[Fail') ? (dataMajlis.audioUrl || "") : inputAudioVal;
+
             dataMajlis = {
                 sekolah: document.getElementById('inputSekolah').value.trim(),
                 majlis: document.getElementById('inputMajlis').value.trim(),
@@ -1131,6 +1393,8 @@
                 masa: document.getElementById('inputMasa').value.trim(),
                 lokasi: document.getElementById('inputLokasi').value.trim(),
                 poster: document.getElementById('inputPoster').value.trim() || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
+                videoUrl: urlVideoSah,
+                audioUrl: urlAudioSah,
                 anugerah: senaraiBaru.length > 0 ? senaraiBaru : ["Anugerah Kecemerlangan Murid"]
             };
 
