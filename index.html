@@ -284,7 +284,7 @@
         <div class="shrink-0 mb-1 max-w-md bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 backdrop-blur-sm">
             <p class="text-slate-300 text-xs leading-relaxed">
                 <i class="fa-solid fa-hand text-gold-400 mr-1"></i>
-                Yang Berbahagia Perasmi dipersilakan <strong>menunjukkan tapak tangan di hadapan kamera</strong> selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
+                Yang Dihormati Perasmi dipersilakan <strong>menunjukkan tapak tangan di hadapan kamera</strong> selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
             </p>
         </div>
     </main>
@@ -314,7 +314,7 @@
                 </p>
                 <div class="w-32 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent mx-auto my-4"></div>
                 <p class="text-slate-300 text-sm sm:text-lg">
-                    Disempurnakan oleh: <span id="videoNamaPerasmi" class="text-gold-400 font-bold">Yang Berbahagia Pegawai PPD Tenom</span>
+                    Disempurnakan oleh: <span id="videoNamaPerasmi" class="text-gold-400 font-bold">Yang Dihormati Pegawai PPD Tenom</span>
                 </p>
             </div>
 
@@ -345,7 +345,7 @@
                 MAJLIS APRESIASI MURID 2026
             </h2>
             <p class="text-slate-300 text-xs sm:text-sm max-w-3xl mx-auto truncate">
-                Dirasmikan oleh: <span id="infoNamaPerasmi" class="text-gold-400 font-bold">Yang Berbahagia Pegawai PPD Tenom</span>
+                Dirasmikan oleh: <span id="infoNamaPerasmi" class="text-gold-400 font-bold">Yang Dihormati Pegawai PPD Tenom</span>
             </p>
         </div>
 
@@ -582,7 +582,7 @@
         const DATA_LALAI_ASAL = {
             sekolah: "SK Chinta Mata",
             majlis: "MAJLIS APRESIASI MURID 2026",
-            perasmi: "Yang Berbahagia Pegawai PPD Tenom",
+            perasmi: "Yang Dihormati Pegawai PPD Tenom",
             tarikh: "Rabu, 2 Disember 2026",
             masa: "7.30 Pagi - 12.00 Tengahari",
             lokasi: "Dewan Terbuka SAN Chinta Mata",
@@ -604,6 +604,9 @@
         if (localStorage.getItem('gimikApresiasiData_SKCM')) {
             try {
                 dataMajlis = JSON.parse(localStorage.getItem('gimikApresiasiData_SKCM'));
+                if (dataMajlis.perasmi === "Yang Berbahagia Pegawai PPD Tenom") {
+                    dataMajlis.perasmi = "Yang Dihormati Pegawai PPD Tenom";
+                }
             } catch (e) {
                 console.error("Ralat memuatkan data:", e);
             }
@@ -654,10 +657,10 @@
                 synthScan.volume.value = -12;
 
                 synthFanfare = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "triangle" },
-                    envelope: { attack: 0.05, decay: 0.3, sustain: 0.4, release: 1.2 }
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.45, sustain: 0.1, release: 2.2 }
                 }).toDestination();
-                synthFanfare.volume.value = -6;
+                synthFanfare.volume.value = -4;
             }
         }
 
@@ -984,7 +987,7 @@
             document.getElementById('peratusTeks').textContent = kemajuan + '%';
         }
 
-        // Apabila imbasan mencapai 100% -> Gimik Berjaya! Mainkan Video Gimik dahulu
+        // Apabila imbasan mencapai 100% -> Gimik Berjaya! Mainkan Chime & Video Gimik dahulu
         function selesaiPelancaran() {
             sudahDilancarkan = true;
             sedangMengimbas = false;
@@ -993,18 +996,15 @@
             statusTeks.textContent = "AKSES DISAHKAN!";
             statusTeks.classList.replace('text-sky-400', 'text-emerald-400');
 
+            // Mainkan kesan bunyi Chime pengesahan yang berkilauan
             if (synthFanfare) {
                 try {
-                    synthFanfare.triggerAttackRelease(["C4", "E4", "G4"], "8n", getSafeTime(0.02));
-                    synthFanfare.triggerAttackRelease(["E4", "G4", "C5"], "8n", getSafeTime(0.17));
-                    synthFanfare.triggerAttackRelease(["G4", "C5", "E5"], "8n", getSafeTime(0.32));
-                    synthFanfare.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", getSafeTime(0.47));
+                    const notaChime = ["C5", "E5", "G5", "B5", "D6", "G6"];
+                    notaChime.forEach((nota, i) => {
+                        synthFanfare.triggerAttackRelease(nota, "4n", getSafeTime(i * 0.085));
+                    });
                 } catch (err) {}
             }
-
-            setTimeout(() => {
-                if (sudahDilancarkan) mulaMuzikKeraian();
-            }, 1100);
 
             ciptaKonfeti();
 
@@ -1015,7 +1015,7 @@
                     skrinGimik.classList.add('hidden');
                     mulakanVideoGimik();
                 }, 450);
-            }, 500);
+            }, 600);
         }
 
         function mulakanVideoGimik() {
@@ -1036,11 +1036,6 @@
                 videoPlayer.classList.remove('hidden');
                 videoPlayer.src = sumberVideo;
                 videoPlayer.currentTime = 0;
-
-                if (muzikAktif) {
-                    if (customAudioPlayer && !customAudioPlayer.paused) customAudioPlayer.pause();
-                    if (loopMuzik) Tone.Transport.pause();
-                }
 
                 videoPlayer.play().catch(err => {
                     console.warn("Autoplay video disekat atau format tidak disokong, beralih ke gimik lalai:", err);
@@ -1072,7 +1067,7 @@
             }, 110); // ~5.5 saat
         }
 
-        // Dipanggil apabila video gimik tamat atau dilangkau -> Terus dedahkan panel satu per satu
+        // Dipanggil apabila video gimik tamat atau dilangkau -> Mulakan lagu & dedahkan panel satu per satu
         function tamatVideoGimik() {
             clearInterval(timerVideoDefault);
             const skrinVideo = document.getElementById('skrinVideo');
@@ -1087,13 +1082,9 @@
             videoPlayer.classList.add('hidden');
             skrinVideo.classList.add('hidden');
 
-            // Sambung semula muzik keraian jika ia aktif
-            if (muzikAktif) {
-                if (customAudioPlayer && customAudioPlayer.src) {
-                    customAudioPlayer.play().catch(() => {});
-                } else if (loopMuzik && Tone.Transport.state !== 'started') {
-                    Tone.Transport.start();
-                }
+            // Mulakan muzik/lagu pelancaran hanya selepas video selesai ditayangkan
+            if (sudahDilancarkan) {
+                mulaMuzikKeraian();
             }
 
             // Cetuskan konfeti kedua semasa pembukaan panel
