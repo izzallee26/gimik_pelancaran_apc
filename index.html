@@ -214,14 +214,14 @@
     <main id="skrinGimik" class="flex-1 min-h-0 flex flex-col items-center justify-between py-4 px-4 sm:px-6 text-center transition-all duration-700 overflow-y-auto lg:overflow-hidden">
         
         <!-- Tajuk Atas -->
-        <div class="shrink-0 space-y-1 max-w-2xl mt-4 sm:mt-2">
-            <div class="inline-flex items-center gap-2 px-3.5 py-0.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[11px] sm:text-xs font-semibold tracking-widest uppercase">
-                <i class="fa-solid fa-hand-sparkles"></i> Pengesanan Tapak Tangan Biometrik
+        <div class="shrink-0 space-y-1.5 max-w-3xl mt-4 sm:mt-2">
+            <div class="inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs sm:text-base font-bold tracking-widest uppercase shadow-md">
+                <i class="fa-solid fa-hand-sparkles text-base sm:text-lg"></i> Pengesanan Tapak Tangan Biometrik
             </div>
-            <h1 id="paparNamaSekolah" class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-100 to-gold-500 drop-shadow-sm">
+            <h1 id="paparNamaSekolah" class="font-serif text-3xl sm:text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-100 to-gold-500 drop-shadow-sm leading-tight">
                 SK CHINTA MATA
             </h1>
-            <p id="paparNamaMajlis" class="text-slate-300 text-xs sm:text-base font-medium tracking-wide">
+            <p id="paparNamaMajlis" class="text-slate-200 text-base sm:text-xl md:text-2xl font-semibold tracking-wider">
                 MAJLIS APRESIASI MURID 2026
             </p>
         </div>
@@ -230,7 +230,7 @@
         <div class="relative my-auto py-2 flex flex-col items-center justify-center">
             <!-- Gelung Luar -->
             <div id="scannerContainer" 
-                 class="scanner-ring relative w-52 h-52 sm:w-64 sm:h-64 rounded-full border-2 border-gold-500/50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center overflow-hidden cursor-pointer shadow-[0_0_50px_rgba(234,179,8,0.15)] transition-all duration-300 active:scale-95"
+                 class="scanner-ring relative w-64 h-64 sm:w-80 sm:h-80 md:w-[22rem] md:h-[22rem] rounded-full border-[3px] border-gold-500/60 bg-slate-900/80 backdrop-blur-md flex items-center justify-center overflow-hidden cursor-pointer shadow-[0_0_60px_rgba(234,179,8,0.2)] transition-all duration-300 active:scale-95"
                  onmousedown="window.mulaImbasManual && window.mulaImbasManual()" 
                  onmouseup="window.batalImbasManual && window.batalImbasManual()" 
                  onmouseleave="window.batalImbasManual && window.batalImbasManual()"
@@ -242,15 +242,15 @@
                 <canvas id="kameraCanvas" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"></canvas>
 
                 <!-- Gelung Dalam Putus-putus -->
-                <div class="absolute inset-3 rounded-full border border-dashed border-gold-400/40 animate-[spin_20s_linear_infinite] pointer-events-none"></div>
-                <div class="absolute inset-6 rounded-full border border-sky-400/20 animate-[spin_15s_linear_infinite_reverse] pointer-events-none"></div>
+                <div class="absolute inset-4 rounded-full border-2 border-dashed border-gold-400/45 animate-[spin_20s_linear_infinite] pointer-events-none"></div>
+                <div class="absolute inset-8 rounded-full border-2 border-sky-400/25 animate-[spin_15s_linear_infinite_reverse] pointer-events-none"></div>
 
                 <!-- Garis Laser Pengimbas -->
                 <div class="laser-line pointer-events-none"></div>
 
                 <!-- SVG Ikon Tapak Tangan Panduan -->
                 <div id="panduanTanganOverlay" class="relative z-10 flex flex-col items-center pointer-events-none transition-opacity duration-300">
-                    <svg id="handIcon" class="w-24 h-24 sm:w-28 sm:h-28 text-gold-400/90 transition-colors duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg id="handIcon" class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 text-gold-400/90 transition-colors duration-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.55)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                         <!-- Tapak tangan & jari -->
                         <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
                         <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
@@ -264,26 +264,26 @@
             </div>
 
             <!-- Bar Kemajuan Imbasan -->
-            <div class="w-64 sm:w-72 mt-4">
-                <div class="flex justify-between text-xs font-semibold mb-1 gap-2">
+            <div class="w-72 sm:w-96 mt-5">
+                <div class="flex justify-between text-sm sm:text-base font-bold mb-1.5 gap-2">
                     <span id="statusTeks" class="text-gold-400 uppercase tracking-wider truncate">Menghidupkan Kamera...</span>
                     <span id="peratusTeks" class="text-sky-400 font-mono shrink-0">0%</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
+                <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
                     <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-gold-500 via-yellow-300 to-sky-400 rounded-full transition-all duration-75"></div>
                 </div>
             </div>
 
             <!-- Butang Kawalan Kamera (Jika pelayar perlukan kebenaran manual) -->
-            <button id="btnAktifKamera" onclick="mulakanKameraPengesan()" class="hidden mt-3 px-4 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs font-semibold transition flex items-center gap-2">
+            <button id="btnAktifKamera" onclick="mulakanKameraPengesan()" class="hidden mt-3.5 px-5 py-2 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
                 <i class="fa-solid fa-camera"></i> Aktifkan Kamera Pengesan
             </button>
         </div>
 
         <!-- Arahan Kepada Perasmi -->
-        <div class="shrink-0 mb-1 max-w-md bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 backdrop-blur-sm">
-            <p class="text-slate-300 text-xs leading-relaxed">
-                <i class="fa-solid fa-hand text-gold-400 mr-1"></i>
+        <div class="shrink-0 mb-1 max-w-xl bg-slate-900/75 border border-slate-800 rounded-2xl px-5 py-3 backdrop-blur-sm">
+            <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                <i class="fa-solid fa-hand text-gold-400 mr-1.5"></i>
                 Yang Dihormati Perasmi dipersilakan <strong>menunjukkan tapak tangan di hadapan kamera</strong> selama <strong>3 saat</strong> untuk menyempurnakan gimik pelancaran.
             </p>
         </div>
@@ -551,8 +551,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-slate-300 font-medium mb-1">Senarai Anugerah (Satu anugerah setiap baris)</label>
-                    <textarea id="inputAnugerah" rows="5" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-gold-400" required></textarea>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-slate-300 font-medium">Senarai Anugerah & Sub-Kategori</label>
+                        <span class="text-[11px] text-gold-400/90 bg-gold-500/10 border border-gold-500/20 px-2 py-0.5 rounded-md">
+                            Tekan <kbd class="font-mono font-bold">Tab</kbd> untuk sub-kategori
+                        </span>
+                    </div>
+                    <textarea id="inputAnugerah" rows="7" onkeydown="kendaliTabAnugerah(event)" placeholder="Contoh:&#10;Kluster Kecemerlangan Akademik&#10;	Anugerah Mata Pelajaran Terbaik&#10;	Anugerah Lonjakan Saujana" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-gold-400 whitespace-pre" required></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Baris biasa = <strong>Kategori Utama</strong> • Baris bermula dengan <kbd class="px-1 py-0.5 bg-slate-800 border border-slate-600 rounded text-[10px]">Tab</kbd> (atau 2+ jarak) = <strong>Sub-Kategori</strong>.
+                    </p>
                 </div>
 
                 <div class="flex justify-between items-center pt-4 border-t border-slate-800">
@@ -591,10 +599,18 @@
             audioUrl: "",
             anugerah: [
                 "Kluster Kecemerlangan Akademik",
+                "\tAnugerah Terbaik Mata Pelajaran",
+                "\tAnugerah Lonjakan Saujana",
                 "Kluster Sahsiah dan Kepimpinan",
+                "\tAnugerah Sahsiah Terpuji",
+                "\tAnugerah Kepimpinan Murid",
                 "Kluster Pencapaian Kokurikulum",
+                "\tAnugerah Permata Sukan & Permainan",
+                "\tAnugerah Tunas Kelab & Persatuan",
                 "Kluster Anugerah Khas",
-                "Tokoh Utama SKCM Mumtaz"
+                "\tAnugerah Kehadiran Penuh",
+                "Tokoh Utama SKCM Mumtaz",
+                "\tTokoh Murid Cemerlang Keseluruhan"
             ]
         };
 
@@ -1214,22 +1230,86 @@
             // Senarai Anugerah
             const containerAnugerah = document.getElementById('senaraiAnugerahContainer');
             containerAnugerah.innerHTML = '';
-            document.getElementById('bilanganAnugerah').textContent = `${dataMajlis.anugerah.length} Kategori`;
 
-            dataMajlis.anugerah.forEach((item, index) => {
+            // Kumpulkan kategori utama dan sub-kategori berdasarkan indensi Tab (atau 2+ spaces)
+            const kumpulanKategori = [];
+            dataMajlis.anugerah.forEach((barisAsal) => {
+                if (!barisAsal || barisAsal.trim() === '') return;
+                const adalahSub = /^(\t| {2,})/.test(barisAsal);
+                const teksBersih = barisAsal.replace(/^(\t| {2,})+/, '').trim();
+
+                if (adalahSub && kumpulanKategori.length > 0) {
+                    kumpulanKategori[kumpulanKategori.length - 1].sub.push(teksBersih);
+                } else {
+                    kumpulanKategori.push({
+                        tajuk: teksBersih,
+                        sub: []
+                    });
+                }
+            });
+
+            document.getElementById('bilanganAnugerah').textContent = `${kumpulanKategori.length} Kategori`;
+
+            kumpulanKategori.forEach((kat, index) => {
                 const kad = document.createElement('div');
-                kad.className = "anugerah-item flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/80 hover:border-gold-500/40 transition";
+                kad.className = "anugerah-item flex flex-col gap-1.5 p-2.5 rounded-xl bg-slate-800/75 border border-slate-700/80 hover:border-gold-500/40 transition";
+
+                let subHtml = '';
+                if (kat.sub.length > 0) {
+                    const senaraiSub = kat.sub.map(subItem => `
+                        <li class="flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-300 leading-snug">
+                            <span class="text-sky-400 mt-0.5 shrink-0">•</span>
+                            <span>${subItem}</span>
+                        </li>
+                    `).join('');
+
+                    subHtml = `
+                        <ul class="pl-8 space-y-1 border-l border-gold-500/25 ml-3.5 mt-0.5">
+                            ${senaraiSub}
+                        </ul>
+                    `;
+                }
+
                 kad.innerHTML = `
-                    <div class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 font-bold text-xs flex items-center justify-center shrink-0 border border-gold-500/30">
-                        ${index + 1}
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 font-bold text-xs flex items-center justify-center shrink-0 border border-gold-500/30">
+                            ${index + 1}
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-gold-200 leading-snug">${kat.tajuk}</span>
                     </div>
-                    <span class="text-xs sm:text-sm font-medium text-slate-200 leading-snug line-clamp-2">${item}</span>
+                    ${subHtml}
                 `;
                 containerAnugerah.appendChild(kad);
             });
 
             if (sudahDilancarkan) {
                 document.querySelectorAll('.anugerah-item').forEach(el => el.classList.add('revealed'));
+            }
+        }
+
+        // Sokongan kekunci Tab & Shift+Tab gaya perenggan (paragraph style) dalam ruangan Senarai Anugerah
+        function kendaliTabAnugerah(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const textarea = e.target;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const teks = textarea.value;
+
+                // Cari permulaan baris semasa
+                const mulaBaris = teks.lastIndexOf('\n', start - 1) + 1;
+
+                if (e.shiftKey) {
+                    // Shift+Tab: Buang satu Tab di permulaan baris
+                    if (teks.substring(mulaBaris, mulaBaris + 1) === '\t') {
+                        textarea.value = teks.substring(0, mulaBaris) + teks.substring(mulaBaris + 1);
+                        textarea.selectionStart = textarea.selectionEnd = Math.max(mulaBaris, start - 1);
+                    }
+                } else {
+                    // Tab: Masukkan aksara Tab pada kursor atau permulaan baris
+                    textarea.value = teks.substring(0, start) + '\t' + teks.substring(end);
+                    textarea.selectionStart = textarea.selectionEnd = start + 1;
+                }
             }
         }
 
@@ -1365,10 +1445,11 @@
 
         function simpanTetapan(e) {
             e.preventDefault();
+            // Kekalkan aksara Tab di hadapan baris supaya sub-kategori dapat dikenal pasti
             const senaraiBaru = document.getElementById('inputAnugerah').value
                 .split('\n')
-                .map(baris => baris.trim())
-                .filter(baris => baris !== '');
+                .map(baris => baris.replace(/\s+$/, ''))
+                .filter(baris => baris.trim() !== '');
 
             const inputVideoVal = document.getElementById('inputVideoUrl').value.trim();
             const urlVideoSah = inputVideoVal.startsWith('[Fail') ? (dataMajlis.videoUrl || "") : inputVideoVal;
@@ -1401,7 +1482,13 @@
 
         // Salin Info Majlis ke Clipboard (Menggunakan execCommand)
         function salinInfoMajlis() {
-            const teks = `JEMPUTAN RASMI: ${dataMajlis.majlis}\nAnjuran: ${dataMajlis.sekolah}\nPerasmi: ${dataMajlis.perasmi}\nTarikh: ${dataMajlis.tarikh}\nMasa: ${dataMajlis.masa}\nLokasi: ${dataMajlis.lokasi}\n\nKategori Anugerah:\n- ${dataMajlis.anugerah.join('\n- ')}`;
+            const barisFormat = dataMajlis.anugerah.map(baris => {
+                if (/^(\t| {2,})/.test(baris)) {
+                    return `   • ${baris.trim()}`;
+                }
+                return `- ${baris.trim()}`;
+            });
+            const teks = `JEMPUTAN RASMI: ${dataMajlis.majlis}\nAnjuran: ${dataMajlis.sekolah}\nPerasmi: ${dataMajlis.perasmi}\nTarikh: ${dataMajlis.tarikh}\nMasa: ${dataMajlis.masa}\nLokasi: ${dataMajlis.lokasi}\n\nKategori Anugerah:\n${barisFormat.join('\n')}`;
             
             const textarea = document.createElement('textarea');
             textarea.value = teks;
