@@ -162,6 +162,17 @@
             transform: translateX(0);
         }
 
+        /* Animasi Sorotan (Spotlight) Anugerah Satu Per Satu */
+        @keyframes spotlightPop {
+            0% { opacity: 0; transform: scale(0.88) translateY(15px); filter: blur(6px); }
+            15% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+            85% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: scale(1.04) translateY(-10px); filter: blur(4px); }
+        }
+        .anugerah-spotlight-anim {
+            animation: spotlightPop 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         /* Animasi Video Gimik Terbina Dalam (Sinematik) */
         @keyframes spinSlow {
             0% { transform: rotate(0deg) scale(1); }
@@ -433,8 +444,16 @@
                     </div>
 
                     <!-- Senarai Item Anugerah (Dijana secara dinamik & muat tanpa scroll) -->
-                    <div id="senaraiAnugerahContainer" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start pr-1">
-                        <!-- Diisi melalui JavaScript -->
+                    <div class="relative flex-1 min-h-0 flex flex-col">
+                        <!-- Paparan Sorotan Satu Per Satu -->
+                        <div id="anugerahSpotlightBox" class="hidden absolute inset-0 z-10 flex items-center justify-center p-2">
+                            <!-- Diisi secara dinamik semasa tayangan satu per satu -->
+                        </div>
+
+                        <!-- Paparan Grid Penuh Semua Kategori -->
+                        <div id="senaraiAnugerahContainer" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start pr-1 transition-opacity duration-500">
+                            <!-- Diisi melalui JavaScript -->
+                        </div>
                     </div>
                 </div>
 
@@ -642,6 +661,8 @@
         let timerVideoDefault = null;
         let audioBlobUrl = null;
         let customAudioPlayer = null;
+        let timerSpotlightAnugerah = [];
+        let senaraiKategoriSemasa = [];
 
         // Sintesis Bunyi menggunakan Tone.js
         let synthScan = null;
@@ -1066,24 +1087,23 @@
             }
         }
 
-        // Animasi video gimik sinematik terbina dalam (5.5 saat)
         function jalankanAnimasiGimikDefault() {
             const bar = document.getElementById('videoProgressBar');
-            let prog = 0;
-            bar.style.width = '0%';
-
+            let masa = 0;
+            const tempoh = 5500; // 5.5 saat animasi gimik sinematik lalai
             clearInterval(timerVideoDefault);
+            if (bar) bar.style.width = '0%';
+
             timerVideoDefault = setInterval(() => {
-                prog += 2;
-                bar.style.width = prog + '%';
-                if (prog >= 100) {
+                masa += 100;
+                if (bar) bar.style.width = Math.min(100, (masa / tempoh) * 100) + '%';
+                if (masa >= tempoh) {
                     clearInterval(timerVideoDefault);
                     tamatVideoGimik();
                 }
-            }, 110); // ~5.5 saat
+            }, 100);
         }
 
-        // Dipanggil apabila video gimik tamat atau dilangkau -> Mulakan lagu & dedahkan panel satu per satu
         function tamatVideoGimik() {
             clearInterval(timerVideoDefault);
             const skrinVideo = document.getElementById('skrinVideo');
@@ -1092,25 +1112,21 @@
             const btnReset = document.getElementById('btnReset');
             const btnAudio = document.getElementById('btnAudio');
 
-            if (!videoPlayer.paused) {
+            if (videoPlayer && !videoPlayer.paused) {
                 videoPlayer.pause();
             }
-            videoPlayer.classList.add('hidden');
-            skrinVideo.classList.add('hidden');
 
-            // Mulakan muzik/lagu pelancaran hanya selepas video selesai ditayangkan
+            if (skrinVideo) skrinVideo.classList.add('hidden');
+            if (skrinInfo) skrinInfo.classList.remove('hidden');
+            if (btnReset) btnReset.classList.remove('hidden');
+            if (btnAudio) btnAudio.classList.remove('hidden');
+
+            // Mulakan muzik/lagu latar selepas video gimik selesai ditayangkan
             if (sudahDilancarkan) {
                 mulaMuzikKeraian();
             }
 
-            // Cetuskan konfeti kedua semasa pembukaan panel
-            ciptaKonfeti();
-
-            skrinInfo.classList.remove('hidden');
-            btnReset.classList.remove('hidden');
-            btnAudio.classList.remove('hidden');
-
-            // Paparkan panel satu per satu secara futuristik
+            // Paparkan panel maklumat satu per satu secara futuristik
             dedahPanelBerperingkat();
         }
 
@@ -1131,17 +1147,90 @@
                         } catch (err) {}
                     }
 
-                    // Jika panel 6 (Senarai Anugerah) muncul, dedahkan item anugerah satu per satu
+                    // Jika panel 6 (Senarai Anugerah) muncul, tayangkan setiap kategori satu per satu dahulu sebelum papar semua
                     if (panel.dataset.panel === "6") {
-                        const items = document.querySelectorAll('.anugerah-item');
-                        items.forEach((item, i) => {
-                            setTimeout(() => {
-                                item.classList.add('revealed');
-                            }, 180 + (i * 120));
-                        });
+                        tayangAnugerahSatuPerSatu();
                     }
                 }, idx * 450);
             });
+        }
+
+        // Tayang setiap kategori anugerah satu per satu di tengah bingkai, kemudian papar semua dalam grid
+        function tayangAnugerahSatuPerSatu() {
+            bersihkanTimerSpotlight();
+            const spotlightBox = document.getElementById('anugerahSpotlightBox');
+            const gridContainer = document.getElementById('senaraiAnugerahContainer');
+            const items = document.querySelectorAll('.anugerah-item');
+
+            if (!senaraiKategoriSemasa || senaraiKategoriSemasa.length === 0) {
+                gridContainer.classList.remove('opacity-0', 'pointer-events-none');
+                items.forEach(item => item.classList.add('revealed'));
+                return;
+            }
+
+            // Sembunyikan grid penuh sementara & sediakan kotak sorotan
+            gridContainer.classList.add('opacity-0', 'pointer-events-none');
+            items.forEach(item => item.classList.remove('revealed'));
+            spotlightBox.classList.remove('hidden');
+
+            const tempohPerKategori = 1500; // 1.5 saat bagi setiap kategori
+
+            senaraiKategoriSemasa.forEach((kat, idx) => {
+                const t = setTimeout(() => {
+                    if (!sudahDilancarkan) return;
+
+                    let subHtml = '';
+                    if (kat.sub.length > 0) {
+                        const senaraiSub = kat.sub.map(subItem => `
+                            <li class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-200">
+                                <span class="text-sky-400">•</span>
+                                <span>${subItem}</span>
+                            </li>
+                        `).join('');
+                        subHtml = `<ul class="mt-2.5 space-y-1 border-t border-gold-500/20 pt-2.5">${senaraiSub}</ul>`;
+                    }
+
+                    spotlightBox.innerHTML = `
+                        <div class="anugerah-spotlight-anim w-full max-w-lg bg-gradient-to-br from-slate-800/95 via-slate-900/95 to-slate-800/95 border-2 border-gold-400/60 rounded-2xl p-4 sm:p-5 text-center shadow-[0_0_35px_rgba(250,204,21,0.2)]">
+                            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-bold tracking-wider uppercase mb-2">
+                                Kategori ${idx + 1} / ${senaraiKategoriSemasa.length}
+                            </div>
+                            <h4 class="font-serif text-base sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-white to-gold-400 leading-snug">
+                                ${kat.tajuk}
+                            </h4>
+                            ${subHtml}
+                        </div>
+                    `;
+
+                    // Bunyi nada lembut setiap kali kategori anugerah bertukar
+                    if (synthScan) {
+                        try {
+                            synthScan.triggerAttackRelease(620 + (idx * 60), "32n", getSafeTime());
+                        } catch (err) {}
+                    }
+                }, idx * tempohPerKategori);
+                timerSpotlightAnugerah.push(t);
+            });
+
+            // Selepas semua kategori selesai dipaparkan satu per satu, paparkan keseluruhan senarai serentak
+            const tSelesai = setTimeout(() => {
+                if (!sudahDilancarkan) return;
+                spotlightBox.classList.add('hidden');
+                spotlightBox.innerHTML = '';
+                gridContainer.classList.remove('opacity-0', 'pointer-events-none');
+
+                items.forEach((item, i) => {
+                    setTimeout(() => {
+                        item.classList.add('revealed');
+                    }, i * 100);
+                });
+            }, senaraiKategoriSemasa.length * tempohPerKategori);
+            timerSpotlightAnugerah.push(tSelesai);
+        }
+
+        function bersihkanTimerSpotlight() {
+            timerSpotlightAnugerah.forEach(t => clearTimeout(t));
+            timerSpotlightAnugerah = [];
         }
 
         // Cipta animasi konfeti di skrin
@@ -1171,6 +1260,17 @@
             kemaskiniUIImbasan();
             hentiMuzikKeraian();
             clearInterval(timerVideoDefault);
+            bersihkanTimerSpotlight();
+
+            const spotlightBox = document.getElementById('anugerahSpotlightBox');
+            const gridContainer = document.getElementById('senaraiAnugerahContainer');
+            if (spotlightBox) {
+                spotlightBox.classList.add('hidden');
+                spotlightBox.innerHTML = '';
+            }
+            if (gridContainer) {
+                gridContainer.classList.remove('opacity-0', 'pointer-events-none');
+            }
 
             const skrinVideo = document.getElementById('skrinVideo');
             const videoPlayer = document.getElementById('videoGimikPlayer');
@@ -1248,6 +1348,7 @@
                 }
             });
 
+            senaraiKategoriSemasa = kumpulanKategori;
             document.getElementById('bilanganAnugerah').textContent = `${kumpulanKategori.length} Kategori`;
 
             kumpulanKategori.forEach((kat, index) => {
